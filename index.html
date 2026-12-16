@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Slide Interaktif Bagan Alir PQR — Strategi Alur Fleksibel (16:9)</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script defer src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      background: var(--background, #f8fafc);
-      color: var(--foreground, #0f172a);
+      background: #f1f5f9;
+      color: #0f172a;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .slide-shell {
@@ -22,17 +22,72 @@
       align-items: center;
       justify-content: center;
       padding: 8px;
-      background: var(--background, #f8fafc);
+      background: var(--s-outer);
+      transition: background 0.25s ease;
+    }
+    .slide-shell.theme-light {
+      --s-outer: #f1f5f9;
+      --s-canvas: #ffffff;
+      --s-card: #f8fafc;
+      --s-node: #ffffff;
+      --s-border: #cbd5e1;
+      --s-divider: #e2e8f0;
+      --s-fg: #0f172a;
+      --s-muted: #64748b;
+      --s-primary: #2563eb;
+      --s-primary-fill: #2563eb;
+      --s-primary-fg: #ffffff;
+      --s-primary-bg: #eff6ff;
+      --s-primary-chip: #dbeafe;
+      --s-success: #059669;
+      --s-success-fill: #059669;
+      --s-success-bg: #ecfdf5;
+      --s-success-chip: #d1fae5;
+      --s-warning: #d97706;
+      --s-warning-bg: #fffbeb;
+      --s-warning-chip: #fef3c7;
+      --s-diamond-bg: #fef3c7;
+      --s-error: #dc2626;
+      --s-error-bg: #fef2f2;
+      --s-hover-shadow: rgba(37, 99, 235, 0.24);
+      --s-pulse-shadow: rgba(37, 99, 235, 0.42);
+    }
+    .slide-shell.theme-dark {
+      --s-outer: #000000;
+      --s-canvas: #090d16;
+      --s-card: #111827;
+      --s-node: #131c2e;
+      --s-border: #2b3a55;
+      --s-divider: #1e293b;
+      --s-fg: #f8fafc;
+      --s-muted: #94a3b8;
+      --s-primary: #60a5fa;
+      --s-primary-fill: #2563eb;
+      --s-primary-fg: #ffffff;
+      --s-primary-bg: #172554;
+      --s-primary-chip: #1e3a5f;
+      --s-success: #34d399;
+      --s-success-fill: #047857;
+      --s-success-bg: #0b2922;
+      --s-success-chip: #064e3b;
+      --s-warning: #fbbf24;
+      --s-warning-bg: #2a1f0b;
+      --s-warning-chip: #451a03;
+      --s-diamond-bg: #2f230a;
+      --s-error: #f87171;
+      --s-error-bg: #2f1418;
+      --s-hover-shadow: rgba(96, 165, 250, 0.34);
+      --s-pulse-shadow: rgba(96, 165, 250, 0.52);
     }
     .slide-frame {
       width: 100%;
       max-width: 1360px;
       aspect-ratio: 16 / 9;
-      background: var(--content, #ffffff);
-      border: 1px solid var(--border, #e2e8f0);
+      background: var(--s-canvas);
+      border: 1px solid var(--s-border);
       border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 10px 30px color-mix(in srgb, var(--foreground, #0f172a) 8%, transparent);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
     }
     svg#slideSvg {
       width: 100%;
@@ -45,7 +100,7 @@
       to   { stroke-dashoffset: 0; }
     }
     @keyframes pulseRing {
-      0%   { transform: scale(1); opacity: 0.78; }
+      0%   { transform: scale(1); opacity: 0.8; }
       75%  { transform: scale(1.85); opacity: 0; }
       100% { transform: scale(1.85); opacity: 0; }
     }
@@ -56,7 +111,7 @@
     }
     .edge-inactive {
       stroke-dasharray: 4 6;
-      opacity: 0.2;
+      opacity: 0.22;
       transition: opacity 0.25s ease;
     }
     .flow-node {
@@ -64,18 +119,18 @@
       transition: opacity 0.22s ease, filter 0.18s ease;
     }
     .flow-node:hover {
-      filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--primary, #2563eb) 24%, transparent));
+      filter: drop-shadow(0 6px 14px var(--s-hover-shadow));
     }
-    .flow-node.dimmed { opacity: 0.36; }
+    .flow-node.dimmed { opacity: 0.35; }
     .flow-node.dimmed:hover { opacity: 0.94; }
     .flow-node.node-pulse {
-      filter: drop-shadow(0 0 12px color-mix(in srgb, var(--primary, #2563eb) 42%, transparent));
+      filter: drop-shadow(0 0 12px var(--s-pulse-shadow));
     }
     .step-btn {
       cursor: pointer;
       transition: opacity 0.14s ease;
     }
-    .step-btn:hover { opacity: 0.8; }
+    .step-btn:hover { opacity: 0.78; }
     .orb-pulse {
       transform-box: fill-box;
       transform-origin: center;
@@ -85,25 +140,25 @@
       cursor: pointer;
       transition: opacity 0.16s ease;
     }
-    .clickable-pill:hover { opacity: 0.88; }
+    .clickable-pill:hover { opacity: 0.86; }
   </style>
 </head>
 <body>
-  <div class="slide-shell">
+  <div id="slideShell" class="slide-shell theme-light">
     <div class="slide-frame">
       <svg id="slideSvg" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bagan Alir PQR Strategi Alur Fleksibel 16:9">
         <defs>
           <marker id="arrPrimary" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--primary, #2563eb)" />
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--s-primary)" />
           </marker>
           <marker id="arrSuccess" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--success, #059669)" />
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--s-success)" />
           </marker>
           <marker id="arrWarning" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--warning, #d97706)" />
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--s-warning)" />
           </marker>
           <marker id="arrMuted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--muted-foreground, #64748b)" opacity="0.45" />
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--s-muted)" opacity="0.45" />
           </marker>
         </defs>
 
@@ -112,8 +167,8 @@
         <g id="layerEdges"></g>
         <g id="layerNodes"></g>
         <g id="layerOrb" style="pointer-events:none;">
-          <circle id="orbRing" cx="148" cy="376" r="12" fill="var(--primary, #2563eb)" opacity="0.34" class="orb-pulse"></circle>
-          <circle id="orbDot" cx="148" cy="376" r="7" fill="var(--primary, #2563eb)" stroke="var(--content, #ffffff)" stroke-width="2.2"></circle>
+          <circle id="orbRing" cx="148" cy="376" r="12" fill="var(--s-primary)" opacity="0.35" class="orb-pulse"></circle>
+          <circle id="orbDot" cx="148" cy="376" r="7" fill="var(--s-primary)" stroke="var(--s-canvas)" stroke-width="2.2"></circle>
         </g>
         <g id="layerMiniCtrl"></g>
       </svg>
@@ -172,6 +227,7 @@
       preset: 'opt24',
       customDur: false,
       bantuanOn: true,
+      darkMode: false,
       days: { ...PRESETS.opt24.days },
       playing: true,
       pulseNodeId: null
@@ -215,7 +271,6 @@
       const edges = [];
 
       if (pw === 'tio_muter') {
-        // Opsi A: #1 Data Cepat -> #2 Data Berat -> #3 Eksternal -> #4 Bab 1-6 -> #5 Sirkulasi Approval Awal (TS/FUPP/CC, sisa QC) + Stabilita Akhir -> TTD QC -> Selesai
         edges.push(
           { id: 'a1', from: 'START', to: 'D_POV', active: true, tone: 'primary', pts: [R('START'), [162, 376], [162, 204], L('D_POV')] },
           { id: 'a2', from: 'D_POV', to: 'DATA_CEPAT', active: true, tone: 'warning', pts: [B('D_POV'), [276, 300], [388, 300], [388, 564], L('DATA_CEPAT')], label: 'Opsi A: Stabilita di Akhir', lpos: [306, 300] },
@@ -224,12 +279,10 @@
           { id: 'a5', from: 'EKSTERNAL', to: 'BAB_WRITE', active: true, tone: 'primary', pts: [B('EKSTERNAL'), T('BAB_WRITE')], label: '#3 → #4', lpos: [924, 386] },
           { id: 'a6', from: 'BAB_WRITE', to: 'MUTER_TTD', active: true, tone: 'success', pts: [R('BAB_WRITE'), [1021, 502], [1021, 272], L('MUTER_TTD')], label: 'Sirkulasi TTD', lpos: [1021, 386] },
           { id: 'a7', from: 'MUTER_TTD', to: 'FINISH', active: true, tone: 'success', pts: [B('MUTER_TTD'), T('FINISH')], label: 'Final TTD QC', lpos: [1154, 386] },
-          // Parallel final entry: L13 Stabilita finishes at end & feeds into final QC sign-off
           { id: 'b_stab', from: 'L13_STAB', to: 'MUTER_TTD', active: true, tone: 'warning', pts: [[672, 137], [672, 92], [1214, 92], [1214, 221]], label: 'Stabilita Masuk Akhir → TTD QC', lpos: [942, 92] },
           { id: 'bg1', from: 'D_POV', to: 'L13_STAB', active: false, tone: 'primary', pts: [R('D_POV'), [388, 204], [388, 188], L('L13_STAB')] }
         );
       } else if (pw === 'naira_stab') {
-        // Opsi B: #1 Stabilita Awal (lengkap/parsial) -> #2 Data Berat -> #3 Data Cepat -> #4 Eksternal -> #5 Bab 1-6 -> Approval -> Selesai
         edges.push(
           { id: 'a1', from: 'START', to: 'D_POV', active: true, tone: 'primary', pts: [R('START'), [162, 376], [162, 204], L('D_POV')] },
           { id: 'a2', from: 'D_POV', to: 'L13_STAB', active: true, tone: 'success', pts: [R('D_POV'), [388, 204], [388, 188], L('L13_STAB')], label: 'Opsi B: Stabilita Awal', lpos: [340, 134] },
@@ -241,7 +294,6 @@
           { id: 'bg1', from: 'BAB_WRITE', to: 'MUTER_TTD', active: false, tone: 'success', pts: [R('BAB_WRITE'), [1021, 502], [1021, 272], L('MUTER_TTD')] }
         );
       } else if (pw === 'heavy_first') {
-        // Opsi C: #1 Data Berat -> #2 Data Cepat -> #3 Stabilita -> #4 Eksternal -> #5 Bab 1-6 -> Selesai
         edges.push(
           { id: 'a1', from: 'START', to: 'DATA_BERAT', active: true, tone: 'primary', pts: [R('START'), L('DATA_BERAT')], label: 'Opsi C: Data Berat', lpos: [284, 376] },
           { id: 'a2', from: 'DATA_BERAT', to: 'DATA_CEPAT', active: true, tone: 'primary', pts: [B('DATA_BERAT'), T('DATA_CEPAT')], label: '#1 → #2', lpos: [604, 470] },
@@ -252,7 +304,6 @@
           { id: 'bg1', from: 'START', to: 'D_POV', active: false, tone: 'primary', pts: [R('START'), [162, 376], [162, 204], L('D_POV')] }
         );
       } else {
-        // Opsi D: #1 Data Cepat -> #2 Data Berat -> #3 Stabilita -> #4 Eksternal -> #5 Bab 1-6 -> Selesai
         edges.push(
           { id: 'a1', from: 'START', to: 'DATA_CEPAT', active: true, tone: 'primary', pts: [R('START'), [162, 376], [162, 652], [390, 652], [390, 564], L('DATA_CEPAT')], label: 'Opsi D: Data Cepat', lpos: [276, 652] },
           { id: 'a2', from: 'DATA_CEPAT', to: 'DATA_BERAT', active: true, tone: 'primary', pts: [T('DATA_CEPAT'), B('DATA_BERAT')], label: '#1 → #2', lpos: [604, 470] },
@@ -264,7 +315,6 @@
         );
       }
 
-      // PIC PQR & Dukungan Tim connector
       edges.push({
         id: 'e_bantu', from: 'BANTUAN', to: 'DATA_BERAT', active: state.bantuanOn, tone: 'success',
         pts: [R('BANTUAN'), [406, 564], [406, 404], [L('DATA_BERAT')[0], 404]],
@@ -279,7 +329,6 @@
       return buildEdges().filter(e => e.active && e.id.startsWith('a'));
     }
 
-    // Direct Diagram Interactions (Zero External Toolbars!)
     function onNodeClick(id) {
       if (id === 'START' || id === 'FINISH') {
         cyclePreset();
@@ -336,6 +385,15 @@
       render();
     }
 
+    function toggleTheme() {
+      state.darkMode = !state.darkMode;
+      const sh = document.getElementById('slideShell');
+      sh.classList.toggle('theme-dark', state.darkMode);
+      sh.classList.toggle('theme-light', !state.darkMode);
+      document.body.style.background = state.darkMode ? '#000000' : '#f1f5f9';
+      renderMiniCtrl();
+    }
+
     function togglePlay() {
       state.playing = !state.playing;
       renderMiniCtrl();
@@ -349,7 +407,6 @@
       }
     }
 
-    // Smooth Continuous Animated Orb
     function polyLen(pts) {
       let tot = 0; const segs = [];
       for (let i = 0; i < pts.length - 1; i++) {
@@ -415,9 +472,13 @@
 
     function renderMiniCtrl() {
       document.getElementById('layerMiniCtrl').innerHTML = `
+        <g class="clickable-pill" onclick="toggleTheme()">
+          <rect x="1152" y="678" width="52" height="28" rx="14" fill="var(--s-card)" stroke="var(--s-border)" stroke-width="1.2" />
+          <text x="1178" y="696" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="middle">${state.darkMode ? '☀' : '🌙'}</text>
+        </g>
         <g class="clickable-pill" onclick="togglePlay()">
-          <rect x="1212" y="678" width="54" height="28" rx="14" fill="var(--card, #f8fafc)" stroke="var(--border, #cbd5e1)" stroke-width="1.2" />
-          <text x="1239" y="696" font-size="12" font-weight="700" fill="var(--muted-foreground, #64748b)" text-anchor="middle">${state.playing ? '⏸' : '▶'}</text>
+          <rect x="1212" y="678" width="52" height="28" rx="14" fill="var(--s-card)" stroke="var(--s-border)" stroke-width="1.2" />
+          <text x="1238" y="696" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="middle">${state.playing ? '⏸' : '▶'}</text>
         </g>
       `;
     }
@@ -426,47 +487,40 @@
       const s = computeSchedule();
       const edges = buildEdges();
       const presetObj = PRESETS[state.preset];
-      const badgeColor = s.total <= 24 ? 'var(--success, #059669)' : (s.total <= 28 ? 'var(--warning, #d97706)' : 'var(--error, #dc2626)');
-      const badgeBg = s.total <= 24
-        ? 'color-mix(in srgb, var(--success, #059669) 13%, var(--card, #ffffff))'
-        : (s.total <= 28
-          ? 'color-mix(in srgb, var(--warning, #d97706) 15%, var(--card, #ffffff))'
-          : 'color-mix(in srgb, var(--error, #dc2626) 13%, var(--card, #ffffff))');
+      const badgeColor = s.total <= 24 ? 'var(--s-success)' : (s.total <= 28 ? 'var(--s-warning)' : 'var(--s-error)');
+      const badgeBg = s.total <= 24 ? 'var(--s-success-bg)' : (s.total <= 28 ? 'var(--s-warning-bg)' : 'var(--s-error-bg)');
       const deltaTxt = s.diff > 0 ? `Hemat -${s.diff} HK (${s.pct}%)` : (s.diff === 0 ? 'Baseline 35 HK' : `+${Math.abs(s.diff)} HK`);
       const modeTxt = state.customDur ? 'Durasi Kustom ↻' : `${presetObj.tag} ↻`;
 
-      // 1. Minimal Integrated Slide Header (Zero toolbars!)
       document.getElementById('layerHeader').innerHTML = `
-        <rect x="0" y="0" width="1280" height="68" fill="var(--card, #f8fafc)" />
-        <line x1="0" y1="68" x2="1280" y2="68" stroke="var(--card-border, #e2e8f0)" stroke-width="1.5" />
-        <text x="26" y="31" font-size="18.5" font-weight="800" fill="var(--foreground, #0f172a)">${s.pw.title}</text>
-        <text x="26" y="53" font-size="12.5" fill="var(--muted-foreground, #64748b)">Klik kotak untuk memilih strategi alur • Klik − / + pada kotak untuk ubah HK • Klik kotak kanan untuk ganti skenario</text>
+        <rect x="0" y="0" width="1280" height="68" fill="var(--s-card)" />
+        <line x1="0" y1="68" x2="1280" y2="68" stroke="var(--s-divider)" stroke-width="1.5" />
+        <text x="26" y="31" font-size="18.5" font-weight="800" fill="var(--s-fg)">${s.pw.title}</text>
+        <text x="26" y="53" font-size="12.5" fill="var(--s-muted)">Klik kotak untuk memilih strategi alur • Klik − / + pada kotak untuk ubah HK • Klik kotak kanan untuk ganti skenario</text>
 
         <g class="clickable-pill" onclick="cyclePreset()">
           <rect x="942" y="10" width="314" height="48" rx="11" fill="${badgeBg}" stroke="${badgeColor}" stroke-width="1.8" />
           <text x="960" y="39" font-size="23" font-weight="800" fill="${badgeColor}">${s.total} HK</text>
-          <text x="1048" y="29" font-size="12.5" font-weight="700" fill="var(--foreground, #0f172a)">${modeTxt}</text>
+          <text x="1048" y="29" font-size="12.5" font-weight="700" fill="var(--s-fg)">${modeTxt}</text>
           <text x="1048" y="48" font-size="12" font-weight="600" fill="${badgeColor}">${s.lamp} Lamp + ${s.bab} Bab • ${deltaTxt}</text>
         </g>
       `;
 
-      // 2. Clean Phase Zones
       document.getElementById('layerZones').innerHTML = `
-        <rect x="408" y="106" width="308" height="584" rx="14" fill="var(--card, #f8fafc)" fill-opacity="0.65" stroke="var(--card-border, #e2e8f0)" stroke-dasharray="5 5" />
-        <text x="424" y="126" font-size="12" font-weight="700" fill="var(--muted-foreground, #64748b)" text-anchor="start">TAHAP LAMPIRAN (PILIH URUTAN)</text>
+        <rect x="408" y="106" width="308" height="584" rx="14" fill="var(--s-card)" fill-opacity="0.72" stroke="var(--s-divider)" stroke-dasharray="5 5" />
+        <text x="424" y="126" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="start">TAHAP LAMPIRAN (PILIH URUTAN)</text>
 
-        <rect x="754" y="182" width="256" height="414" rx="14" fill="var(--card, #f8fafc)" fill-opacity="0.65" stroke="var(--card-border, #e2e8f0)" stroke-dasharray="5 5" />
-        <text x="768" y="204" font-size="12" font-weight="700" fill="var(--muted-foreground, #64748b)" text-anchor="start">EKSTERNAL &amp; PENULISAN</text>
+        <rect x="754" y="182" width="256" height="414" rx="14" fill="var(--s-card)" fill-opacity="0.72" stroke="var(--s-divider)" stroke-dasharray="5 5" />
+        <text x="768" y="204" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="start">EKSTERNAL &amp; PENULISAN</text>
 
-        <rect x="1032" y="182" width="242" height="414" rx="14" fill="var(--card, #f8fafc)" fill-opacity="0.65" stroke="var(--card-border, #e2e8f0)" stroke-dasharray="5 5" />
-        <text x="1046" y="204" font-size="12" font-weight="700" fill="var(--muted-foreground, #64748b)" text-anchor="start">FINALISASI &amp; APPROVAL</text>
+        <rect x="1032" y="182" width="242" height="414" rx="14" fill="var(--s-card)" fill-opacity="0.72" stroke="var(--s-divider)" stroke-dasharray="5 5" />
+        <text x="1046" y="204" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="start">FINALISASI &amp; APPROVAL</text>
       `;
 
-      // 3. Edges
       const toneC = {
-        primary: 'var(--primary, #2563eb)',
-        success: 'var(--success, #059669)',
-        warning: 'var(--warning, #d97706)'
+        primary: 'var(--s-primary)',
+        success: 'var(--s-success)',
+        warning: 'var(--s-warning)'
       };
       const toneM = {
         primary: 'url(#arrPrimary)',
@@ -476,27 +530,26 @@
 
       document.getElementById('layerEdges').innerHTML = edges.map(e => {
         const dStr = ptsToD(e.pts);
-        const col = e.active ? (toneC[e.tone] || toneC.primary) : 'var(--muted-foreground, #64748b)';
+        const col = e.active ? (toneC[e.tone] || toneC.primary) : 'var(--s-muted)';
         const mk = e.active ? (toneM[e.tone] || toneM.primary) : 'url(#arrMuted)';
         const cls = e.active ? 'edge-active' : 'edge-inactive';
         let lbl = '';
         if (e.label && e.lpos) {
           const w = Math.max(46, e.label.length * 6.8 + 14);
           lbl = `
-            <rect x="${e.lpos[0] - w / 2}" y="${e.lpos[1] - 11}" width="${w}" height="22" rx="11" fill="var(--content, #ffffff)" stroke="${e.active ? col : 'var(--border, #cbd5e1)'}" stroke-width="1.2" opacity="${e.active ? 0.98 : 0.55}" />
-            <text x="${e.lpos[0]}" y="${e.lpos[1] + 4}" font-size="12" font-weight="${e.active ? '700' : '500'}" fill="${e.active ? col : 'var(--muted-foreground, #64748b)'}" text-anchor="middle">${e.label}</text>
+            <rect x="${e.lpos[0] - w / 2}" y="${e.lpos[1] - 11}" width="${w}" height="22" rx="11" fill="var(--s-canvas)" stroke="${e.active ? col : 'var(--s-border)'}" stroke-width="1.2" opacity="${e.active ? 0.98 : 0.55}" />
+            <text x="${e.lpos[0]}" y="${e.lpos[1] + 4}" font-size="12" font-weight="${e.active ? '700' : '500'}" fill="${e.active ? col : 'var(--s-muted)'}" text-anchor="middle">${e.label}</text>
           `;
         }
         return `
           <g>
-            ${e.active ? `<path d="${dStr}" fill="none" stroke="${col}" stroke-width="8" opacity="0.12" stroke-linejoin="round" />` : ''}
+            ${e.active ? `<path d="${dStr}" fill="none" stroke="${col}" stroke-width="8" opacity="0.14" stroke-linejoin="round" />` : ''}
             <path d="${dStr}" fill="none" stroke="${col}" stroke-width="${e.active ? 3 : 1.5}" class="${cls}" stroke-linejoin="round" marker-end="${mk}" />
             ${lbl}
           </g>
         `;
       }).join('');
 
-      // 4. Interactive Nodes with Inline - / + Steppers!
       document.getElementById('layerNodes').innerHTML = NODES.map(node => {
         const info = s.meta[node.id];
         const isFirst = info && info.step === 1;
@@ -509,14 +562,15 @@
 
         if (node.shape === 'pill') {
           const isFinish = node.id === 'FINISH';
-          const fill = isFinish ? 'var(--success, #059669)' : 'var(--primary, #2563eb)';
+          const fill = isFinish ? 'var(--s-success-fill)' : 'var(--s-primary-fill)';
+          const strokeCol = isFinish ? 'var(--s-success)' : 'var(--s-primary)';
           const sub1 = isFinish ? `Total H1–H${s.total} (${s.total} HK)` : presetObj.startSub;
           const sub2 = isFinish ? 'Tgl 1 → Tgl 1 • Klik ↻' : 'Klik ↻ Skenario';
           inner = `
-            <rect x="${x}" y="${y}" width="${node.w}" height="${node.h}" rx="${Math.min(34, node.h / 2)}" fill="${fill}" stroke="${fill}" stroke-width="2" />
-            <text x="${node.cx}" y="${node.cy - 12}" font-size="15" font-weight="800" fill="var(--primary-foreground, #ffffff)" text-anchor="middle">${node.title}</text>
-            <text x="${node.cx}" y="${node.cy + 8}" font-size="12.5" font-weight="700" fill="var(--primary-foreground, #ffffff)" opacity="0.96" text-anchor="middle">${sub1}</text>
-            <text x="${node.cx}" y="${node.cy + 27}" font-size="12" fill="var(--primary-foreground, #ffffff)" opacity="0.82" text-anchor="middle">${sub2}</text>
+            <rect x="${x}" y="${y}" width="${node.w}" height="${node.h}" rx="${Math.min(34, node.h / 2)}" fill="${fill}" stroke="${strokeCol}" stroke-width="2" />
+            <text x="${node.cx}" y="${node.cy - 12}" font-size="15" font-weight="800" fill="var(--s-primary-fg)" text-anchor="middle">${node.title}</text>
+            <text x="${node.cx}" y="${node.cy + 8}" font-size="12.5" font-weight="700" fill="var(--s-primary-fg)" opacity="0.96" text-anchor="middle">${sub1}</text>
+            <text x="${node.cx}" y="${node.cy + 27}" font-size="12" fill="var(--s-primary-fg)" opacity="0.86" text-anchor="middle">${sub2}</text>
           `;
         } else if (node.shape === 'diamond') {
           const pts = `${node.cx},${y} ${x + node.w},${node.cy} ${node.cx},${y + node.h} ${x},${node.cy}`;
@@ -524,28 +578,24 @@
             ? 'OPSI A: AKHIR'
             : (state.pathway === 'naira_stab' ? 'OPSI B: AWAL' : 'PILIH STRATEGI');
           inner = `
-            <polygon points="${pts}" fill="color-mix(in srgb, var(--warning, #d97706) 20%, var(--content, #ffffff))" stroke="var(--warning, #d97706)" stroke-width="2.5" />
-            <text x="${node.cx}" y="${node.cy - 4}" font-size="13.5" font-weight="800" fill="var(--foreground, #0f172a)" text-anchor="middle">${node.title}</text>
-            <text x="${node.cx}" y="${node.cy + 16}" font-size="12" font-weight="800" fill="var(--warning, #d97706)" text-anchor="middle">[${tag}]</text>
+            <polygon points="${pts}" fill="var(--s-diamond-bg)" stroke="var(--s-warning)" stroke-width="2.5" />
+            <text x="${node.cx}" y="${node.cy - 4}" font-size="13.5" font-weight="800" fill="var(--s-fg)" text-anchor="middle">${node.title}</text>
+            <text x="${node.cx}" y="${node.cy + 16}" font-size="12" font-weight="800" fill="var(--s-warning)" text-anchor="middle">[${tag}]</text>
           `;
         } else {
           const isAssist = node.cat === 'assist';
           const bg = isAssist
-            ? 'color-mix(in srgb, var(--success, #059669) 12%, var(--content, #ffffff))'
-            : (isStabEnd
-              ? 'color-mix(in srgb, var(--warning, #d97706) 10%, var(--content, #ffffff))'
-              : (isFirst ? 'color-mix(in srgb, var(--primary, #2563eb) 7%, var(--content, #ffffff))' : 'var(--content, #ffffff)'));
+            ? 'var(--s-success-bg)'
+            : (isStabEnd ? 'var(--s-warning-bg)' : (isFirst ? 'var(--s-primary-bg)' : 'var(--s-node)'));
           const brd = isStabEnd
-            ? 'var(--warning, #d97706)'
-            : (isFirst ? 'var(--primary, #2563eb)' : (isAssist ? 'var(--success, #059669)' : 'var(--border, #cbd5e1)'));
+            ? 'var(--s-warning)'
+            : (isFirst ? 'var(--s-primary)' : (isAssist ? 'var(--s-success)' : 'var(--s-border)'));
           const chipBg = isAssist
-            ? 'color-mix(in srgb, var(--success, #059669) 18%, var(--content, #ffffff))'
-            : (isStabEnd
-              ? 'color-mix(in srgb, var(--warning, #d97706) 20%, var(--content, #ffffff))'
-              : (isFirst ? 'var(--primary, #2563eb)' : 'color-mix(in srgb, var(--primary, #2563eb) 14%, var(--content, #ffffff))'));
+            ? 'var(--s-success-chip)'
+            : (isStabEnd ? 'var(--s-warning-chip)' : (isFirst ? 'var(--s-primary-fill)' : 'var(--s-primary-chip)'));
           const chipTxt = isAssist
-            ? 'var(--success, #059669)'
-            : (isStabEnd ? 'var(--warning, #d97706)' : (isFirst ? 'var(--primary-foreground, #ffffff)' : 'var(--primary, #2563eb)'));
+            ? 'var(--s-success)'
+            : (isStabEnd ? 'var(--s-warning)' : (isFirst ? 'var(--s-primary-fg)' : 'var(--s-primary)'));
 
           let leftBadge = node.code || '';
           if (info) {
@@ -564,30 +614,30 @@
             const ry = y + 9;
             rightCtrl = `
               <g>
-                <rect x="${rx}" y="${ry}" width="84" height="24" rx="6" fill="var(--card, #f8fafc)" stroke="var(--border, #cbd5e1)" stroke-width="1.2" />
+                <rect x="${rx}" y="${ry}" width="84" height="24" rx="6" fill="var(--s-card)" stroke="var(--s-border)" stroke-width="1.2" />
                 <g class="step-btn" onclick="event.stopPropagation(); adjustDays('${node.id}', -1)">
-                  <rect x="${rx + 1}" y="${ry + 1}" width="22" height="22" rx="5" fill="var(--content, #ffffff)" />
-                  <text x="${rx + 12}" y="${ry + 16}" font-size="14" font-weight="800" fill="${hk <= 1 ? 'var(--muted-foreground, #94a3b8)' : 'var(--foreground, #0f172a)'}" text-anchor="middle">−</text>
+                  <rect x="${rx + 1}" y="${ry + 1}" width="22" height="22" rx="5" fill="var(--s-canvas)" />
+                  <text x="${rx + 12}" y="${ry + 16}" font-size="14" font-weight="800" fill="${hk <= 1 ? 'var(--s-muted)' : 'var(--s-fg)'}" text-anchor="middle">−</text>
                 </g>
-                <text x="${rx + 42}" y="${ry + 16}" font-size="12" font-weight="800" fill="var(--foreground, #0f172a)" text-anchor="middle">${hk} HK</text>
+                <text x="${rx + 42}" y="${ry + 16}" font-size="12" font-weight="800" fill="var(--s-fg)" text-anchor="middle">${hk} HK</text>
                 <g class="step-btn" onclick="event.stopPropagation(); adjustDays('${node.id}', 1)">
-                  <rect x="${rx + 61}" y="${ry + 1}" width="22" height="22" rx="5" fill="var(--content, #ffffff)" />
-                  <text x="${rx + 72}" y="${ry + 16}" font-size="14" font-weight="800" fill="var(--primary, #2563eb)" text-anchor="middle">+</text>
+                  <rect x="${rx + 61}" y="${ry + 1}" width="22" height="22" rx="5" fill="var(--s-canvas)" />
+                  <text x="${rx + 72}" y="${ry + 16}" font-size="14" font-weight="800" fill="var(--s-primary)" text-anchor="middle">+</text>
                 </g>
               </g>
             `;
           } else if (node.id === 'BANTUAN') {
             const lbl = state.bantuanOn ? 'AKTIF' : 'OFF';
             rightCtrl = `
-              <rect x="${x + node.w - 58}" y="${y + 9}" width="48" height="24" rx="6" fill="${state.bantuanOn ? 'var(--success, #059669)' : 'var(--card, #f1f5f9)'}" />
-              <text x="${x + node.w - 34}" y="${y + 25}" font-size="12" font-weight="800" fill="${state.bantuanOn ? 'var(--primary-foreground, #ffffff)' : 'var(--muted-foreground, #64748b)'}" text-anchor="middle">${lbl}</text>
+              <rect x="${x + node.w - 58}" y="${y + 9}" width="48" height="24" rx="6" fill="${state.bantuanOn ? 'var(--s-success-fill)' : 'var(--s-card)'}" stroke="${state.bantuanOn ? 'var(--s-success)' : 'var(--s-border)'}" />
+              <text x="${x + node.w - 34}" y="${y + 25}" font-size="12" font-weight="800" fill="${state.bantuanOn ? 'var(--s-primary-fg)' : 'var(--s-muted)'}" text-anchor="middle">${lbl}</text>
             `;
           } else if (node.id === 'MUTER_TTD') {
             const lbl = s.pw.muterAkhir ? `Mulai H${info.startH}` : 'Pilih Opsi A';
             const rw = Math.max(76, lbl.length * 6.9 + 12);
             rightCtrl = `
-              <rect x="${x + node.w - rw - 10}" y="${y + 9}" width="${rw}" height="24" rx="6" fill="var(--card, #f8fafc)" stroke="var(--card-border, #e2e8f0)" />
-              <text x="${x + node.w - rw / 2 - 10}" y="${y + 25}" font-size="12" font-weight="700" fill="var(--success, #059669)" text-anchor="middle">${lbl}</text>
+              <rect x="${x + node.w - rw - 10}" y="${y + 9}" width="${rw}" height="24" rx="6" fill="var(--s-canvas)" stroke="var(--s-divider)" />
+              <text x="${x + node.w - rw / 2 - 10}" y="${y + 25}" font-size="12" font-weight="700" fill="var(--s-success)" text-anchor="middle">${lbl}</text>
             `;
           }
 
@@ -600,8 +650,8 @@
             <rect x="${x + 10}" y="${y + 9}" width="${lw}" height="24" rx="6" fill="${chipBg}" />
             <text x="${x + 17}" y="${y + 25}" font-size="12" font-weight="800" fill="${chipTxt}">${leftBadge}</text>
             ${rightCtrl}
-            <text x="${x + 12}" y="${y + 58}" font-size="14" font-weight="800" fill="var(--foreground, #0f172a)">${node.title}</text>
-            <text x="${x + 12}" y="${y + 80}" font-size="12" fill="var(--muted-foreground, #64748b)">${dynamicSub}</text>
+            <text x="${x + 12}" y="${y + 58}" font-size="14" font-weight="800" fill="var(--s-fg)">${node.title}</text>
+            <text x="${x + 12}" y="${y + 80}" font-size="12" fill="var(--s-muted)">${dynamicSub}</text>
           `;
         }
 
