@@ -3,1551 +3,617 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prosedur Bagan Alir Interaktif PQR — QA Line Minico 3 (35 HK → 24 HK)</title>
+  <title>Slide Interaktif Bagan Alir PQR — Strategi Alur Fleksibel (16:9)</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     * { box-sizing: border-box; }
-    body {
-      background: var(--background);
-      color: var(--foreground);
+    html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      background: var(--background, #f8fafc);
+      color: var(--foreground, #0f172a);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .tint-primary {
-      background: color-mix(in srgb, var(--primary) 13%, transparent);
-      border-color: color-mix(in srgb, var(--primary) 38%, transparent);
-      color: var(--primary);
+    .slide-shell {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      background: var(--background, #f8fafc);
     }
-    .tint-success {
-      background: color-mix(in srgb, var(--success) 13%, transparent);
-      border-color: color-mix(in srgb, var(--success) 38%, transparent);
-      color: var(--success);
+    .slide-frame {
+      width: 100%;
+      max-width: 1360px;
+      aspect-ratio: 16 / 9;
+      background: var(--content, #ffffff);
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px color-mix(in srgb, var(--foreground, #0f172a) 8%, transparent);
     }
-    .tint-warning {
-      background: color-mix(in srgb, var(--warning) 15%, transparent);
-      border-color: color-mix(in srgb, var(--warning) 44%, transparent);
-      color: var(--warning);
+    svg#slideSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
     }
-    .tint-error {
-      background: color-mix(in srgb, var(--error) 13%, transparent);
-      border-color: color-mix(in srgb, var(--error) 38%, transparent);
-      color: var(--error);
-    }
-    .tint-chart2 {
-      background: color-mix(in srgb, var(--chart-2) 14%, transparent);
-      border-color: color-mix(in srgb, var(--chart-2) 40%, transparent);
-      color: var(--chart-2);
-    }
-
-    /* Smooth animated SVG pathway */
     @keyframes dashFlow {
-      from { stroke-dashoffset: 28; }
+      from { stroke-dashoffset: 32; }
       to   { stroke-dashoffset: 0; }
     }
     @keyframes pulseRing {
-      0%   { transform: scale(1); opacity: 0.75; }
-      70%  { transform: scale(1.65); opacity: 0; }
-      100% { transform: scale(1.65); opacity: 0; }
+      0%   { transform: scale(1); opacity: 0.78; }
+      75%  { transform: scale(1.85); opacity: 0; }
+      100% { transform: scale(1.85); opacity: 0; }
     }
     .edge-active {
-      stroke-dasharray: 9 5;
-      animation: dashFlow 0.85s linear infinite;
-      transition: stroke 0.25s ease, opacity 0.25s ease, stroke-width 0.25s ease;
+      stroke-dasharray: 10 6;
+      animation: dashFlow 0.8s linear infinite;
+      transition: stroke 0.25s ease, opacity 0.25s ease;
     }
     .edge-inactive {
-      stroke-dasharray: 4 4;
-      opacity: 0.34;
-      transition: stroke 0.25s ease, opacity 0.25s ease;
+      stroke-dasharray: 4 6;
+      opacity: 0.2;
+      transition: opacity 0.25s ease;
     }
     .flow-node {
       cursor: pointer;
-      transition: filter 0.18s ease, opacity 0.22s ease;
+      transition: opacity 0.22s ease, filter 0.18s ease;
     }
     .flow-node:hover {
-      filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--primary) 26%, transparent));
+      filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--primary, #2563eb) 24%, transparent));
     }
-    .flow-node.drag-mode {
-      cursor: grab;
+    .flow-node.dimmed { opacity: 0.36; }
+    .flow-node.dimmed:hover { opacity: 0.94; }
+    .flow-node.node-pulse {
+      filter: drop-shadow(0 0 12px color-mix(in srgb, var(--primary, #2563eb) 42%, transparent));
     }
-    .flow-node.drag-mode:active {
-      cursor: grabbing;
+    .step-btn {
+      cursor: pointer;
+      transition: opacity 0.14s ease;
     }
-    .flow-node.dimmed {
-      opacity: 0.42;
-    }
-    .flow-node.dimmed:hover {
-      opacity: 0.92;
-    }
+    .step-btn:hover { opacity: 0.8; }
     .orb-pulse {
       transform-box: fill-box;
       transform-origin: center;
-      animation: pulseRing 1.2s ease-out infinite;
+      animation: pulseRing 1.1s ease-out infinite;
     }
-    .btn-pill {
-      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    .clickable-pill {
+      cursor: pointer;
+      transition: opacity 0.16s ease;
     }
-    .btn-pill:active {
-      transform: scale(0.97);
-    }
-    @media print {
-      .no-print { display: none !important; }
-    }
+    .clickable-pill:hover { opacity: 0.88; }
   </style>
 </head>
-<body class="antialiased">
-  <div class="max-w-[1480px] mx-auto px-3 sm:px-5 py-4 space-y-3.5 min-w-0">
+<body>
+  <div class="slide-shell">
+    <div class="slide-frame">
+      <svg id="slideSvg" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bagan Alir PQR Strategi Alur Fleksibel 16:9">
+        <defs>
+          <marker id="arrPrimary" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--primary, #2563eb)" />
+          </marker>
+          <marker id="arrSuccess" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--success, #059669)" />
+          </marker>
+          <marker id="arrWarning" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--warning, #d97706)" />
+          </marker>
+          <marker id="arrMuted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--muted-foreground, #64748b)" opacity="0.45" />
+          </marker>
+        </defs>
 
-    <!-- TOP HEADER & SCENARIO PRESETS -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <div class="space-y-1 min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border tint-primary">SOP Prosedur Bagan Alir • QA Minico 3</span>
-            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border tint-warning">Klik ◆ Diamond untuk Ubah Cabang</span>
-            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border tint-success">Animasi Pathway Smooth</span>
-          </div>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Prosedur Bagan Alir Interaktif PQR — Pathway, Cabang Keputusan &amp; Bab yang Dibantu</h1>
-          <p class="text-xs text-[var(--muted-foreground)]">
-            Klik <strong>◆ Diamond Keputusan</strong> langsung di bagan untuk membelokkan jalur (misal <em>Minitab Padat → L13 Stabilita</em> atau <em>1.000 Batch → Load Balancing</em>), klik kotak mana saja untuk <strong>otak-atik durasi &amp; justifikasi bab yang dibantu</strong>, atau klik <strong>▶ Putar Alur</strong> untuk animasi bergerak halus.
-          </p>
-        </div>
-
-        <!-- SCENARIO PRESETS -->
-        <div class="flex flex-wrap items-center gap-1.5 no-print">
-          <button onclick="applyScenario('optimal24')" id="scOptimal" class="btn-pill text-xs font-semibold px-3 py-2 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
-            🟢 Prosedur Baru (24 HK)
-          </button>
-          <button onclick="applyScenario('old35')" id="scOld" class="btn-pill text-xs font-semibold px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--error)] cursor-pointer">
-            🔴 Cara Lama (35 HK)
-          </button>
-          <button onclick="applyScenario('batch1000')" id="scBatch" class="btn-pill text-xs font-semibold px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--warning)] cursor-pointer">
-            🤝 Kasus 1.000 Batch (Load Balancing)
-          </button>
-          <button onclick="applyScenario('minitabBusy')" id="scMinitab" class="btn-pill text-xs font-semibold px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--chart-2)] cursor-pointer">
-            ⚡ Kasus Minitab Padat → L13
-          </button>
-        </div>
-      </div>
-
-      <!-- LIVE METRICS + DECISION QUICK CHIPS -->
-      <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
-        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
-          <div class="text-xs text-[var(--muted-foreground)]">Durasi Jalur Aktif</div>
-          <div class="flex items-baseline gap-1.5 mt-0.5">
-            <span id="kpiTotal" class="text-xl font-bold tabular-nums text-[var(--primary)]">24 HK</span>
-            <span id="kpiSplit" class="text-xs text-[var(--muted-foreground)]">Lamp 20 + Bab 4</span>
-          </div>
-        </div>
-        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
-          <div class="text-xs text-[var(--muted-foreground)]">Banding Cara Lama (35 HK)</div>
-          <div class="flex items-baseline gap-1.5 mt-0.5">
-            <span id="kpiDiff" class="text-xl font-bold tabular-nums text-[var(--success)]">-11 HK</span>
-            <span id="kpiPct" class="text-xs font-semibold text-[var(--success)]">(Hemat 31%)</span>
-          </div>
-        </div>
-        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
-          <div class="text-xs text-[var(--muted-foreground)]">Cabang / Loop Aktif</div>
-          <div id="kpiBranchLabel" class="text-xs font-bold mt-1 leading-snug text-[var(--foreground)]">Jalur Bersih Paralel</div>
-        </div>
-        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
-          <div class="text-xs text-[var(--muted-foreground)]">Bab Dibantu / Paralel</div>
-          <div id="kpiAssistedBabs" class="text-xs font-bold mt-1 leading-snug text-[var(--primary)]">Bab 4.3, 4.4, 4.10–4.16</div>
-        </div>
-        <div class="col-span-2 lg:col-span-1 bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5 flex flex-col justify-between">
-          <div class="text-xs text-[var(--muted-foreground)]">Status Target ≤ 24 HK</div>
-          <div id="kpiStatus" class="mt-1 text-xs font-bold px-2 py-0.5 rounded border tint-success w-fit">TERCAPAI &amp; AMAN CPOB</div>
-        </div>
-      </div>
-
-      <!-- INTERACTIVE TOOLBAR: ANIMATION + DRAG MODE + ZOOM + EXPORT -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] no-print">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="togglePlay()" id="btnPlay" class="btn-pill text-xs font-bold px-3 py-1.5 rounded-lg border border-[var(--success)] bg-[var(--content)] text-[var(--success)] cursor-pointer">
-            ▶ Putar Animasi Alur
-          </button>
-          <button onclick="stepAnim(-1)" title="Langkah sebelumnya" class="btn-pill text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer">
-            ◀ Step
-          </button>
-          <button onclick="stepAnim(1)" title="Langkah berikutnya" class="btn-pill text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer">
-            Step ▶
-          </button>
-          <span id="animStepIndicator" class="text-xs text-[var(--muted-foreground)] px-1.5 tabular-nums">Siap diputar</span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="toggleDragMode()" id="btnDragMode" class="btn-pill text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer">
-            ✋ Mode Geser Kotak: OFF
-          </button>
-          <div class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--content)] overflow-hidden text-xs">
-            <button onclick="setZoom(zoom - 0.1)" class="px-2 py-1.5 hover:bg-[var(--card)] cursor-pointer font-bold">−</button>
-            <span id="zoomLabel" class="px-2 py-1.5 tabular-nums text-[var(--muted-foreground)]">100%</span>
-            <button onclick="setZoom(zoom + 0.1)" class="px-2 py-1.5 hover:bg-[var(--card)] cursor-pointer font-bold">+</button>
-          </div>
-          <button onclick="exportSVG()" class="btn-pill text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer">
-            ⬇ Unduh .SVG
-          </button>
-          <button onclick="resetAll()" class="btn-pill text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
-            Reset
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <!-- MAIN SPLIT WORKSPACE: LEFT FLOWCHART CANVAS + RIGHT JUSTIFICATION & EDITOR -->
-    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-
-      <!-- LEFT: LIVE SVG FLOWCHART CANVAS (8 cols on xl) -->
-      <div class="xl:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5 min-w-0">
-
-        <!-- 5 QUICK DIAMOND DECISION SWITCHES -->
-        <div class="flex flex-wrap items-center gap-1.5 pb-2 border-b border-[var(--card-border)] no-print">
-          <span class="text-xs font-bold text-[var(--muted-foreground)] mr-1">Sakelar ◆ Keputusan:</span>
-          <div id="decisionQuickBar" class="flex flex-wrap items-center gap-1.5"></div>
-        </div>
-
-        <!-- LEGEND -->
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)] px-1">
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full inline-block" style="background:var(--primary)"></span> Mulai / Selesai</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block border" style="background:var(--content);border-color:var(--border)"></span> Proses SOP</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 inline-block rotate-45" style="background:color-mix(in srgb, var(--warning) 32%, var(--card));border:1.5px solid var(--warning)"></span> ◆ Keputusan (Klik untuk ubah)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-5 h-0.5 inline-block" style="border-top:2.5px dashed var(--primary)"></span> Pathway Aktif (Bergerak)</span>
-        </div>
-
-        <!-- SCROLLABLE / ZOOMABLE SVG CONTAINER -->
-        <div id="svgViewport" class="w-full overflow-auto rounded-lg border border-[var(--card-border)] bg-[var(--content)] p-2" style="max-height: 78vh;">
-          <div id="svgWrap" style="transform-origin: top left; transition: transform 0.2s ease;">
-            <svg id="flowSvg" viewBox="0 0 1390 1330" class="w-full min-w-[920px] h-auto select-none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <!-- Arrowheads -->
-                <marker id="arrActive" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--primary)" />
-                </marker>
-                <marker id="arrSuccess" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--success)" />
-                </marker>
-                <marker id="arrWarn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--warning)" />
-                </marker>
-                <marker id="arrError" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--error)" />
-                </marker>
-                <marker id="arrMuted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--muted-foreground)" opacity="0.55" />
-                </marker>
-              </defs>
-              <!-- Swimlane headers -->
-              <g id="layerSwimlanes"></g>
-              <!-- Edges -->
-              <g id="layerEdges"></g>
-              <!-- Nodes -->
-              <g id="layerNodes"></g>
-              <!-- Traveling Animation Orb -->
-              <g id="layerOrb" style="display:none; pointer-events:none;">
-                <circle id="orbRing" cx="0" cy="0" r="11" fill="var(--primary)" opacity="0.35" class="orb-pulse"></circle>
-                <circle id="orbDot" cx="0" cy="0" r="7" fill="var(--primary)" stroke="var(--background)" stroke-width="2"></circle>
-              </g>
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      <!-- RIGHT: NODE INSPECTOR + BAB YANG DIBANTU + LIVE EDITOR (4 cols on xl) -->
-      <aside id="inspectorPanel" class="xl:col-span-4 space-y-3 xl:sticky xl:top-3 min-w-0">
-        <!-- Selected Node Card -->
-        <div id="nodeDetailCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3"></div>
-
-        <!-- Matrix of Assisted Chapters ("Justifikasi Bab Apa yang Dibantu") -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-bold">Matriks Bab yang Dibantu &amp; Jalur Paralel</h2>
-            <span class="text-xs font-semibold px-2 py-0.5 rounded border tint-primary">Klik baris → Fokus</span>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)]">
-            Menunjukkan persis <strong>Bab PQR mana yang terisi / dibantu</strong> oleh setiap cabang prosedur (termasuk bantuan rekan Tier 1 pada produk 1.000 batch).
-          </p>
-          <div id="assistMatrix" class="space-y-1.5 text-xs"></div>
-        </div>
-      </aside>
+        <g id="layerHeader"></g>
+        <g id="layerZones"></g>
+        <g id="layerEdges"></g>
+        <g id="layerNodes"></g>
+        <g id="layerOrb" style="pointer-events:none;">
+          <circle id="orbRing" cx="148" cy="376" r="12" fill="var(--primary, #2563eb)" opacity="0.34" class="orb-pulse"></circle>
+          <circle id="orbDot" cx="148" cy="376" r="7" fill="var(--primary, #2563eb)" stroke="var(--content, #ffffff)" stroke-width="2.2"></circle>
+        </g>
+        <g id="layerMiniCtrl"></g>
+      </svg>
     </div>
-
   </div>
 
   <script>
-    const STORAGE_KEY = 'veriq_sop_flowchart_v1';
-
-    // Default decision values (Optimal 24 HK pathway!)
-    const DEFAULT_DECISIONS = {
-      ppiOk: true,          // true = Lengkap (YA), false = Bolong -> Cek Printout PPI (+2 HK)
-      extremeBatch: false,  // true = 300-1.000 batch -> Load Balancing (atau +9 HK jika LB dimatikan)
-      loadBalActive: true,  // when extremeBatch=true: true = dibantu rekan Tier 1 (0 HK tambahan), false = 1 PIC (+9 HK)
-      minitabBusy: false,   // true = Minitab padat -> Belok ke L13 Stabilita Non-Minitab dulu!
-      minitabParallel: true,// true = SMED Excel offline + paralel L13 (0 HK tunggu), false = Antri cara lama (+2 HK)
-      extReady: true,       // true = Data eksternal masuk H-7 (YA), false = Telat -> Follow-up (+3 HK)
-      reviewPass: true      // true = Self-Review lolos (PASS), false = Revisi (+2 HK)
+    const PATHWAYS = {
+      tio_muter: {
+        title: 'Opsi A — Stabilita di Akhir & Sirkulasi Approval Paralel (Sisa QC)',
+        muterAkhir: true,
+        order: ['DATA_CEPAT', 'DATA_BERAT', 'EKSTERNAL', 'BAB_WRITE', 'MUTER_TTD', 'L13_STAB']
+      },
+      naira_stab: {
+        title: 'Opsi B — Prioritas Stabilita di Awal (Data Lengkap / Parsial)',
+        muterAkhir: false,
+        order: ['L13_STAB', 'DATA_BERAT', 'DATA_CEPAT', 'EKSTERNAL', 'BAB_WRITE']
+      },
+      heavy_first: {
+        title: 'Opsi C — Prioritas Data Berat (L6–L8 IPC & QC)',
+        muterAkhir: false,
+        order: ['DATA_BERAT', 'DATA_CEPAT', 'L13_STAB', 'EKSTERNAL', 'BAB_WRITE']
+      },
+      fast_first: {
+        title: 'Opsi D — Prioritas Data Cepat (L1–L5 Oracle & Register)',
+        muterAkhir: false,
+        order: ['DATA_CEPAT', 'DATA_BERAT', 'L13_STAB', 'EKSTERNAL', 'BAB_WRITE']
+      }
     };
 
-    const DECISION_CHIPS = [
-      { key: 'ppiOk',        label: '◆ Data PPI',      yesTxt: 'Lengkap',      noTxt: 'Bolong (+2 HK)' },
-      { key: 'extremeBatch', label: '◆ 300–1.000 Batch', yesTxt: 'Ya (Ekstrem)', noTxt: 'Normal', invertWarn: true },
-      { key: 'minitabBusy',  label: '◆ Minitab Padat', yesTxt: 'Ya → L13 Dulu', noTxt: 'Kosong/S2', invertInfo: true },
-      { key: 'extReady',     label: '◆ Data Ekst. H-7', yesTxt: 'Masuk',       noTxt: 'Telat (+3 HK)' },
-      { key: 'reviewPass',   label: '◆ Self-Review',   yesTxt: 'Lolos',        noTxt: 'Revisi (+2 HK)' }
+    const PRESET_ORDER = ['opt24', 'full8', 'tio27', 'old35', 'naira14'];
+    const PRESETS = {
+      opt24:   { tag: 'Target Resmi: 4 Jam/Hr', startSub: 'Tgl 1 • 4 Jam/Hr',  days: { L13_STAB: 4, DATA_BERAT: 10, DATA_CEPAT: 4, EKSTERNAL: 2, BAB_WRITE: 4, MUTER_TTD: 0 }, bantuan: true },
+      full8:   { tag: 'Simulasi 8 Jam PQR',     startSub: 'Full 8 Jam PQR',    days: { L13_STAB: 3, DATA_BERAT: 6,  DATA_CEPAT: 3, EKSTERNAL: 2, BAB_WRITE: 2, MUTER_TTD: 0 }, bantuan: true },
+      tio27:   { tag: 'Aktual 75 Batch',        startSub: 'Aktual 75 Batch',   days: { L13_STAB: 6, DATA_BERAT: 9,  DATA_CEPAT: 3, EKSTERNAL: 4, BAB_WRITE: 5, MUTER_TTD: 0 }, bantuan: false },
+      old35:   { tag: 'Baseline Lama (35 HK)',  startSub: 'Baseline Lama',     days: { L13_STAB: 6, DATA_BERAT: 14, DATA_CEPAT: 4, EKSTERNAL: 5, BAB_WRITE: 6, MUTER_TTD: 0 }, bantuan: false },
+      naira14: { tag: 'Ringan 25 Batch',        startSub: 'Ringan 25 Batch',   days: { L13_STAB: 1, DATA_BERAT: 5,  DATA_CEPAT: 3, EKSTERNAL: 1, BAB_WRITE: 4, MUTER_TTD: 0 }, bantuan: false }
+    };
+
+    // Pure 1280 x 720 16:9 Slide Coordinates — Zero Overlaps!
+    const NODES = [
+      { id: 'START',      shape: 'pill',    cx: 84,   cy: 376, w: 128, h: 94,  title: 'MULAI PQR',                sub: 'Tgl 1 • 4 Jam/Hr',                  editable: false, cat: 'terminal' },
+      { id: 'D_POV',      shape: 'diamond', cx: 276,  cy: 204, w: 176, h: 106, title: 'Strategi Alur?',           sub: '',                                  editable: false, cat: 'decision' },
+      { id: 'BANTUAN',    shape: 'rect',    cx: 276,  cy: 564, w: 196, h: 98,  title: 'PIC PQR & Dukungan Tim',   sub: 'Min. 4 jam/hr • Data kurang',       editable: false, cat: 'assist', code: 'PIC PQR' },
+      { id: 'L13_STAB',   shape: 'rect',    cx: 562,  cy: 188, w: 276, h: 102, title: 'L13: Stabilita (0–36 Bln)', sub: 'Opsi B: Prioritas awal (parsial)',  editable: true,  cat: 'work' },
+      { id: 'DATA_BERAT', shape: 'rect',    cx: 562,  cy: 376, w: 276, h: 102, title: 'Data Berat: L6–L8 IPC/QC',  sub: 'Excel + Minitab 2–3 jam • Opsi C',  editable: true,  cat: 'work' },
+      { id: 'DATA_CEPAT', shape: 'rect',    cx: 562,  cy: 564, w: 276, h: 102, title: 'Data Cepat & Register QA',  sub: 'L1–L5 Oracle & L9–L12 • Opsi D',    editable: true,  cat: 'work' },
+      { id: 'EKSTERNAL',  shape: 'rect',    cx: 882,  cy: 272, w: 232, h: 102, title: 'Data Eksternal & NIE',      sub: 'L14–L20 • Req H1 & Rem. H-7',       editable: true,  cat: 'work' },
+      { id: 'BAB_WRITE',  shape: 'rect',    cx: 882,  cy: 502, w: 232, h: 102, title: 'Penulisan Bab 1–6',         sub: 'Narasi Word (PIC Utama)',           editable: true,  cat: 'work' },
+      { id: 'MUTER_TTD',  shape: 'rect',    cx: 1154, cy: 272, w: 220, h: 102, title: 'Sirkulasi Approval Awal',   sub: 'TTD TS, FUPP & CC • Sisa QC',       editable: false, cat: 'assist', code: 'OPSI A' },
+      { id: 'FINISH',     shape: 'pill',    cx: 1154, cy: 502, w: 220, h: 98,  title: 'PQR SELESAI',               sub: 'Tgl 1 → Tgl 1',                     editable: false, cat: 'terminal' }
     ];
 
-    // Base node definitions with coordinates in 1390 x 1330 SVG space
-    const BASE_NODES = [
-      {
-        id: 'START', shape: 'pill', cx: 515, cy: 48, w: 350, h: 52, lane: 2,
-        code: 'H1 • START', title: 'Mulai PQR & Set Periode x–(x+1)', sub: 'Bagi 3 jalur paralel di Hari ke-1',
-        days: 0, editableDays: false, category: 'terminal',
-        babs: ['Bab 1–3 (Inisiasi & Periode Otomatis)'],
-        role: 'PIC Utama (Admin/Verified VERIQ)',
-        steps: [
-          'Tentukan produk & periode PQR x–(x+1) di VERIQ agar seluruh judul 20 Lampiran & Bab 3 otomatis terisi.',
-          'Jalankan 3 jalur secara PARALEL di H1: (Kiri) Oracle L1–L3, (Tengah) Pre-Check PPI, dan (Kanan) Kirim Request 4 Data Eksternal.'
-        ],
-        justifikasi: 'Memecah pekerjaan serial (cara lama 35 HK) menjadi 3 jalur paralel sejak Hari ke-1 sehingga nol waktu terbuang menunggu di akhir bulan.'
-      },
-      // --- TRACK 1: LEFT (Data Cepat & Register QA) ---
-      {
-        id: 'L1_3', shape: 'rect', cx: 165, cy: 162, w: 230, h: 68, lane: 1,
-        code: 'L1–L3', title: 'Oracle: Batch, Mfg Baku & Kemas', sub: 'Export cepat + template thn lalu',
-        days: 1, editableDays: true, category: 'lampiran',
-        babs: ['Bab 3 (Daftar Batch)', 'Bab 4.1 (Bahan Baku)', 'Bab 4.2 (Bahan Kemas)'],
-        role: 'PIC Utama (Mandiri)',
-        steps: [
-          'Export daftar batch produk, pemasok bahan baku (L2), dan pemasok bahan kemas (L3) dari Oracle.',
-          'Buka template tahun sebelumnya: ganti periode & nomor batch, sesuaikan vendor, lalu mapping batch per vendor (±4 jam).'
-        ],
-        justifikasi: 'Terbukti di Kak Naira selesai ±4 jam (1 HK utuh). Tidak dipangkas dari baseline senior agar verifikasi batch & vendor 100% akurat.'
-      },
-      {
-        id: 'L4_5', shape: 'rect', cx: 165, cy: 292, w: 230, h: 68, lane: 1,
-        code: 'L4–L5', title: 'Tren API & Alur Proses BPR', sub: 'CoA API + cek Change Control BPR',
-        days: 1, editableDays: true, category: 'lampiran',
-        babs: ['Bab 4.1 (Tren API)', 'Bab 4.3 (Alur Proses)'],
-        role: 'PIC Utama (Mandiri)',
-        steps: [
-          'L4: Tarik CoA bahan aktif (lot terbatas — terbukti di Kak Naira 30 menit–2 jam) & masukkan ke template tren.',
-          'L5: Cek ada/tidaknya Change Control proses pada Master BPR tahun lalu, lalu perbarui periode (±2 jam).'
-        ],
-        justifikasi: 'Digabung menjadi 1 HK utuh (menghilangkan 0,5 HK & 2 HK idle buffer lama) tanpa melewati pemeriksaan CoA maupun Change Control.'
-      },
-      {
-        id: 'L9_12', shape: 'rect', cx: 165, cy: 432, w: 230, h: 74, lane: 1,
-        code: 'L9–L12', title: 'Register QA (OOS, Deviasi, CC, Kual.)', sub: 'Non-Minitab • Titik kritis CPOB utuh',
-        days: 2, editableDays: true, category: 'lampiran',
-        babs: ['Bab 4.5 (OOS/OOT/OOE)', 'Bab 4.6 (Penyimpangan)', 'Bab 4.7 (Change Control)', 'Bab 4.8–4.9 (Kualifikasi)'],
-        role: 'PIC Utama (Wajib PIC Utama — Titik Kritis CPOB)',
-        steps: [
-          'Filter log/register QA sepanjang periode berjalan untuk OOS/OOT/OOE (L9), Penyimpangan (L10), CC (L11), & Kualifikasi (L12).',
-          'Verifikasi status Open/Closed CAPA, kajian dampak mutu, dan masa berlaku sertifikat kalibrasi/kualifikasi alat.'
-        ],
-        justifikasi: 'Sengaja TIDAK dipangkas (tetap 2 HK utuh) dan tetap dipegang PIC utama karena merupakan titik inspeksi kritis BPOM/CPOB.'
-      },
-      // --- TRACK 2: CENTER (Data Berat + Decision Diamonds) ---
-      {
-        id: 'PRECHECK', shape: 'rect', cx: 515, cy: 162, w: 248, h: 68, lane: 2,
-        code: 'POKA-YOKE', title: 'Pre-Check Kelengkapan Batch & PPI', sub: 'Cek kelengkapan data sebelum olah',
-        days: 0, editableDays: false, category: 'process',
-        babs: ['Bab 4.3 (Proses IPC)', 'Bab 4.4 (Pengujian QC)'],
-        role: 'PIC Utama (H1–H2)',
-        steps: [
-          'Cocokkan daftar batch Oracle (L1) dengan rekap digital BPR/PPI dan hasil LIMS QC.',
-          'Tandai segera batch mana yang datanya belum lengkap agar dicari sekaligus di awal, bukan memotong pekerjaan di tengah jalan.'
-        ],
-        justifikasi: 'Menjawab temuan langsung Kak Naira: "semua cepat kalau data lengkap; yang bikin lama kalau data bolong harus cek printout PPI."'
-      },
-      {
-        id: 'D_PPI', shape: 'diamond', cx: 515, cy: 292, w: 210, h: 96, lane: 2, decisionKey: 'ppiOk',
-        code: 'CEK 1', title: 'Data PPI Lengkap?', sub: 'Klik untuk ubah YA/TIDAK',
-        days: 0, editableDays: false, category: 'decision',
-        babs: ['Bab 4.3 (Data Proses BPR/PPI)', 'Bab 4.4 (Data QC)'],
-        role: 'Titik Keputusan Poka-Yoke',
-        steps: [
-          'YA (Lengkap): Langsung lanjut ke klasifikasi jumlah batch tanpa hambatan.',
-          'TIDAK (Bolong): Cabang ke kanan untuk melengkapi data dari printout PPI fisik, lalu kembali verifikasi ulang.'
-        ],
-        justifikasi: 'Jika Pre-Check berjalan baik (YA), mencegah rework & pencarian arsip berulang sehingga menghemat 2 HK.'
-      },
-      {
-        id: 'FIX_PPI', shape: 'rect', cx: 825, cy: 292, w: 210, h: 68, lane: 3,
-        code: 'REWORK PPI', title: 'Cek Printout PPI & Lengkapi Manual', sub: 'Loop kembali ke Cek Data PPI',
-        days: 2, editableDays: true, category: 'loop',
-        babs: ['Bab 4.3 (L6–L7 IPC)', 'Bab 4.4 (L8 QC)'],
-        role: 'PIC Utama / Support Arsip QA',
-        steps: [
-          'Ambil arsip printout PPI / EBR fisik untuk batch yang datanya bolong di sistem.',
-          'Salin nilai IPC/QC yang kurang ke lembar rekap Excel, lalu verifikasi ulang di Cek Data PPI.'
-        ],
-        justifikasi: 'Sumber pemborosan +2 HK di pola lama. Dengan Pre-Check sejak awal & koordinasi EBR, cabang ini dapat ditekan menuju 0 HK.'
-      },
-      {
-        id: 'D_BATCH', shape: 'diamond', cx: 515, cy: 432, w: 220, h: 98, lane: 2, decisionKey: 'extremeBatch',
-        code: 'CEK 2', title: 'Batch 300–1.000 (Ekstrem)?', sub: 'Klik: Normal vs 1.000 Batch',
-        days: 0, editableDays: false, category: 'decision',
-        babs: ['Penentu Skema Load Balancing (L6, L7, L8, L13)'],
-        role: 'Titik Keputusan Heijunka (Kapasitas Tim)',
-        steps: [
-          'TIDAK (Normal 25–250 batch): PIC mengerjakan mandiri sesuai jalur standar (Tier 1 = 14 HK, Tier 2 = 24 HK).',
-          'YA (Ekstrem 300–1.000 batch — kasus Senior 3): Aktifkan cabang Load Balancing (dibantu rekan Tier 1 yang pegang 25 batch).'
-        ],
-        justifikasi: 'Menjawab fakta lapangan gap 40× lipat volume data (25 batch Kak Naira vs 1.000 batch Senior 3) agar deadline tetap adil & masuk 24 HK.'
-      },
-      {
-        id: 'LOAD_BAL', shape: 'rect', cx: 825, cy: 432, w: 224, h: 76, lane: 3,
-        code: 'HEIJUNKA', title: 'Load Balancing (Dibantu Tier 1)', sub: 'Bantu L6, L7, L8 & L13 • Hemat -9 HK',
-        days: 0, editableDays: false, category: 'assist',
-        babs: ['Bab 4.3 → Bantu Cleaning L6 & L7 IPC', 'Bab 4.4 → Bantu Rekap LIMS L8 QC', 'Bab 4.10 → Bantu Excel L13 Stabilita'],
-        role: 'Kolaborasi: PIC Utama + Rekan Tier 1 (Surplus +8 s/d +10 HK)',
-        steps: [
-          'Rekan Tier 1 (produk 25 batch, selesai di ~14 HK) membantu cleaning Excel separuh batch untuk L6 & L7 (Bab 4.3).',
-          'Rekan Tier 1 membantu rekap data LIMS QC offline untuk L8 (Bab 4.4) atau tabel/grafik Excel L13 Stabilita (Bab 4.10).',
-          'PIC Utama tetap memegang kendali interpretasi statistik, Register QA L9–L12 (Bab 4.5–4.9), dan kesimpulan akhir Bab 5–6.'
-        ],
-        justifikasi: 'Usulan langsung dari lapangan (Kak Naira): tanpa bantuan, 1.000 batch butuh 33 HK (~1,5 bln); dengan Load Balancing, hemat -9 HK sehingga masuk 24 HK tanpa lembur!'
-      },
-      {
-        id: 'EXCEL_PREP', shape: 'rect', cx: 515, cy: 568, w: 256, h: 70, lane: 2,
-        code: 'SMED • L6–L8', title: 'L6 Pola Proses + Excel Offline L7–L8', sub: 'L6 (2 HK) + Prep L7 (2 HK) + Prep L8 (2 HK)',
-        days: 6, editableDays: true, category: 'lampiran',
-        babs: ['Bab 4.3 (Pola Proses & Tren IPC)', 'Bab 4.4 (Persiapan Data QC)'],
-        role: 'PIC Utama (+ Rekan Tier 1 jika 1.000 Batch)',
-        steps: [
-          'L6 (2 HK): Rekap pola hasil proses seluruh batch di Template Excel baku (offline, tanpa perlu buka Minitab).',
-          'Prep L7 (2 HK) & Prep L8 (2 HK): Input & bersihkan data IPC dan LIMS QC di Excel offline sebelum membuka akun Minitab.',
-          'Terbukti di Kak Naira: merapikan di Excel dulu memangkas waktu pakai Minitab hingga 60–70%.'
-        ],
-        justifikasi: 'Menerapkan prinsip SMED (pisahkan persiapan offline vs mesin online). Total 6 HK = 2 HK L6 + 2 HK cleaning L7 + 2 HK cleaning L8.'
-      },
-      {
-        id: 'D_MINITAB', shape: 'diamond', cx: 515, cy: 705, w: 222, h: 98, lane: 2, decisionKey: 'minitabBusy',
-        code: 'CEK 3', title: 'Minitab Dipakai Line Lain?', sub: 'Klik: Kosong vs Padat → L13',
-        days: 0, editableDays: false, category: 'decision',
-        babs: ['Bab 4.3 & 4.4 (Minitab)', 'Bab 4.10 (Stabilita Paralel Non-Minitab)'],
-        role: 'Titik Keputusan Penjadwalan Resource',
-        steps: [
-          'TIDAK (Kosong / Jam Sepi Shift 2–3): Langsung eksekusi Minitab L7 & L8, lalu selesaikan L13 Stabilita.',
-          'YA (Sedang Dipakai Minico Sebelah): Jangan bengong menunggu! Belokkan jalur ke L13 Stabilita (murni Excel non-Minitab) dulu, baru masuk Minitab saat slot kosong.'
-        ],
-        justifikasi: 'Mengubah antrian Minitab (+2 HK waste) menjadi 0 HK waktu tunggu karena L13 Stabilita tidak memerlukan Minitab dan bisa dikerjakan paralel.'
-      },
-      {
-        id: 'L13_STAB', shape: 'rect', cx: 825, cy: 705, w: 224, h: 76, lane: 3,
-        code: 'L13 • NON-MINITAB', title: 'L13: Stabilita Lanjutan & Pasca', sub: 'Murni Excel (0–36 bln) • Bebas antri!',
-        days: 4, editableDays: true, category: 'lampiran',
-        babs: ['Bab 4.10 (Hasil Uji Stabilita Lanjutan & Pasca Pemasaran)'],
-        role: 'PIC Utama (atau Dibantu Rekan Tier 1 pada 1.000 Batch)',
-        steps: [
-          'Rekap seluruh batch stabilita aktif lintas timepoint (0, 3, 6, 9, 12, 18, 24, 36 bulan).',
-          'Buat tabel & grafik tren stabilita langsung di Template Excel (TIDAK memakai Minitab).',
-          'Karena independen dari Minitab, L13 fleksibel dikerjakan duluan saat akun Minitab sedang padat!'
-        ],
-        justifikasi: 'Data Berat multi-timepoint = 4 HK (±16 jam) murni Excel. Posisi fleksibel/paralel memotong antrian Minitab tanpa mengurangi satu pun timepoint CPOB.'
-      },
-      {
-        id: 'MINITAB_RUN', shape: 'rect', cx: 515, cy: 840, w: 256, h: 68, lane: 2,
-        code: 'L7–L8 • MINITAB', title: 'Run Minitab: Tren IPC & Cp/Cpk QC', sub: 'L7 (2 HK) + L8 (2 HK) • Jam sepi S2/S3',
-        days: 4, editableDays: true, category: 'lampiran',
-        babs: ['Bab 4.3 (Tren Proses Produksi IPC)', 'Bab 4.4 (Tren Pengujian QC & Cp/Cpk)'],
-        role: 'PIC Utama (Prioritas Jam Sepi Shift 2/3)',
-        steps: [
-          'Paste data bersih hasil Excel Offline ke Minitab (login hanya 1–2 jam per sesi).',
-          'Generate grafik kontrol I-MR/Xbar-R untuk L7 IPC (2 HK) serta kalkulasi kapabilitas Cp/Cpk & grafik tren L8 QC (2 HK).',
-          'Export seluruh grafik beresolusi rapi dan cek apakah ada sinyal OOT/pergeseran tren.'
-        ],
-        justifikasi: 'Dengan data sudah bersih di Excel + memanfaatkan jam sepi rotasi 1 senior beda shift, tunggu Minitab turun jadi ±3 jam dan analisis Cp/Cpk 100% sesuai SOP.'
-      },
-      // --- TRACK 4 & 5: RIGHT (Data Eksternal Paralel + Loopback) ---
-      {
-        id: 'REQ_H1', shape: 'rect', cx: 1095, cy: 162, w: 206, h: 68, lane: 4,
-        code: 'FAST-TRACK H1', title: 'Kirim Request 4 Data Eksternal', sub: 'L14 Keluhan, L15 PV, L16 Tarik, L19 Retur',
-        days: 0, editableDays: false, category: 'process',
-        babs: ['Bab 4.11 (Keluhan)', 'Bab 4.12 (PV)', 'Bab 4.13 (Penarikan)', 'Bab 4.16 (Retur)'],
-        role: 'PIC Utama / Rekan Shift 1 (15 mnt di H1)',
-        steps: [
-          'Wajib kirim email/form permintaan resmi di Hari ke-1 ke departemen terkait untuk L14, L15, L16, dan L19.',
-          'Catat tanggal permintaan di VERIQ agar Reminder H-7 otomatis aktif.'
-        ],
-        justifikasi: 'Di pola lama, data eksternal baru diminta belakangan sehingga menimbulkan waktu tunggu 4 HK (terkonfirmasi di Kak Naira). Request H1 memberi dept lain waktu ±3 minggu.'
-      },
-      {
-        id: 'WAIT_PAR', shape: 'rect', cx: 1095, cy: 292, w: 206, h: 68, lane: 4,
-        code: 'PARALEL', title: 'Proses Dept Lain + Reminder H-7', sub: 'Berjalan paralel 0 HK waktu bengong',
-        days: 0, editableDays: false, category: 'process',
-        babs: ['Bab 4.11, 4.12, 4.13, 4.16 (Pengawalan H-7)'],
-        role: 'Sistem VERIQ (Otomatis) + PIC',
-        steps: [
-          'Selama ±3 minggu dept lain menyiapkan data, PIC QA fokus penuh menyelesaikan Jalur Kiri (L1–L5, L9–L12) dan Jalur Tengah (L6–L8, L13).',
-          'Pada H-7 sebelum tenggat kompilasi, VERIQ memunculkan pengingat otomatis untuk mengecek kelengkapan balasan.'
-        ],
-        justifikasi: 'Mengubah waktu tunggu serial (4 HK terbuang) menjadi waktu tunggu paralel (0 HK terbuang).'
-      },
-      {
-        id: 'D_EXT', shape: 'diamond', cx: 1095, cy: 432, w: 196, h: 96, lane: 4, decisionKey: 'extReady',
-        code: 'CEK 4', title: '4 Data Ekst. Masuk H-7?', sub: 'Klik: Masuk vs Telat',
-        days: 0, editableDays: false, category: 'decision',
-        babs: ['Bab 4.11–4.13 & Bab 4.16'],
-        role: 'Titik Keputusan Fast-Tracking',
-        steps: [
-          'YA (Masuk Lengkap): Langsung lanjut kompilasi L14–L20 tanpa hambatan.',
-          'TIDAK (Belum Masuk): Cabang ke kanan untuk eskalasi/follow-up langsung oleh rekan Shift 1 di jam kantor, lalu cek kembali.'
-        ],
-        justifikasi: 'Mendeteksi potensi keterlambatan 7 hari lebih awal sehingga masih ada ruang eskalasi sebelum Gate 3 (H20).'
-      },
-      {
-        id: 'FOLLOWUP', shape: 'rect', cx: 1298, cy: 432, w: 146, h: 70, lane: 5,
-        code: 'ESKALASI', title: 'Follow-Up Shift 1', sub: 'Jam kantor (+3 HK)',
-        days: 3, editableDays: true, category: 'loop',
-        babs: ['Bab 4.11 (Keluhan)', 'Bab 4.12 (PV)', 'Bab 4.13 (Penarikan)', 'Bab 4.16 (Retur)'],
-        role: 'Bantuan Rekan Shift 1 (Koordinasi Jam Kantor)',
-        steps: [
-          'Jika PIC utama sedang Shift 2/3, 2 rekan yang sedang Shift 1 membantu follow-up langsung ke dept terkait pada jam kantor.',
-          'Catat kendala & status balasan di kolom Catatan VERIQ, lalu verifikasi ulang di Cek Data Eksternal.'
-        ],
-        justifikasi: 'Jika request baru dikirim belakangan (cara lama), keterlambatan ini memakan +3 HK. Dengan Request H1 + Reminder H-7, jalur ini dicegah.'
-      },
-      {
-        id: 'L14_20', shape: 'rect', cx: 1095, cy: 568, w: 206, h: 70, lane: 4,
-        code: 'L14–L20', title: 'Kompilasi Eksternal, Audit & NIE', sub: 'L14–L16, L19 + L17, L18, L20 (NIE)',
-        days: 2, editableDays: true, category: 'lampiran',
-        babs: ['Bab 4.11–4.13 (Keluhan, PV, Tarik)', 'Bab 4.14–4.15 (Regulasi & Audit)', 'Bab 4.16–4.17 (Retur & NIE)'],
-        role: 'PIC Utama',
-        steps: [
-          'Cross-check balasan 4 data eksternal (kesesuaian produk & periode) lalu salin ke template lampiran.',
-          'Lengkapi L17 (Informasi Kritikal Regulasi), L18 (Rekomendasi Audit), dan lampirkan salinan sertifikat L20 (NIE aktif).'
-        ],
-        justifikasi: 'Karena 4 data sudah masuk lebih awal, di ujung Gate 3 cukup 2 HK murni untuk kompilasi, cross-check & cek kelengkapan NIE.'
-      },
-      // --- CONVERGENCE & CLOSING (Bottom Center) ---
-      {
-        id: 'GATE3_LOCK', shape: 'rect', cx: 515, cy: 952, w: 340, h: 56, lane: 2,
-        code: '🔒 GATE 3', title: '20 Lampiran (Bab 7) 100% Final', sub: 'Konvergensi 3 jalur paralel • Batas H20',
-        days: 0, editableDays: false, category: 'gate',
-        babs: ['Bab 7 (Seluruh 20 Lampiran Resmi PQR Final)'],
-        role: 'Checkpoint Utama (Pagar Fix Gate 3)',
-        steps: [
-          'Pastikan seluruh 20 Lampiran (L1–L20) dari Jalur Kiri, Tengah, dan Kanan telah final dan terverifikasi.',
-          'Di dalam Gate 1–3, urutan lampiran boleh fleksibel menyesuaikan data turun & jadwal EBR/PPI — yang dikunci adalah H20 seluruh Lampiran final!'
-        ],
-        justifikasi: 'Prinsip Stage-Gate: pagar besar dikunci agar deadline pasti, tetapi urutan di dalamnya fleksibel terhadap fluktuasi jadwal EBR/PPI tiap shift.'
-      },
-      {
-        id: 'BAB_WRITE', shape: 'rect', cx: 515, cy: 1054, w: 340, h: 66, lane: 2,
-        code: 'BAB 1–6', title: 'Penulisan Narasi & Kesimpulan Bab 1–6', sub: 'Bab 1–4.4 (2 HK) + Bab 4.5–6 (2 HK) • Template baku',
-        days: 4, editableDays: true, category: 'bab',
-        babs: ['Bab 1–3 (Profil & Batch)', 'Bab 4.1–4.4 (Interpretasi IPC/QC)', 'Bab 4.5–4.19 (Rujuk L9–L20)', 'Bab 5–6 (Evaluasi & Rekomendasi)'],
-        role: 'PIC Utama (Boleh dicicil lebih awal begitu L1–L8 final!)',
-        steps: [
-          '2 HK Pertama: Update Bab 1–4.2 dari template tahun lalu & fokus menyusun interpretasi tren IPC/QC dan Cp-Cpk (Bab 4.3–4.4).',
-          '2 HK Berikutnya: Lengkapi sub-bab 4.5–4.19 merujuk Lampiran ("dilihat pada Lampiran X" + kesimpulan), lalu susun Bab 5 (Evaluasi/Kesimpulan) & Bab 6 (Rekomendasi).'
-        ],
-        justifikasi: 'Selaras pengalaman riil Kak Naira (4 HK) — hemat 2 HK dibanding pola lama (6 HK) berkat template baku & seluruh tabel/grafik sudah final di Gate 3.'
-      },
-      {
-        id: 'D_REVIEW', shape: 'diamond', cx: 515, cy: 1175, w: 220, h: 94, lane: 2, decisionKey: 'reviewPass',
-        code: 'CEK 5', title: 'Self-Review Lolos?', sub: 'Klik: Lolos vs Revisi',
-        days: 0, editableDays: false, category: 'decision',
-        babs: ['Verifikasi Silang Bab 1–6 vs 20 Lampiran'],
-        role: 'Titik Kontrol Mutu Akhir (PIC Utama)',
-        steps: [
-          'Gunakan Checklist Self-Review: cek kesesuaian periode x–(x+1), nomor urut 20 Lampiran, kesesuaian angka grafik vs narasi, dan rekomendasi mutu.',
-          'LOLOS (PASS): Langsung masuk ke Final Submit ke QA Supervisor.',
-          'REVISI: Cabang ke kanan untuk perbaikan sebelum diserahkan, lalu cek kembali.'
-        ],
-        justifikasi: 'Mencegah bolak-balik revisi minor dari QA Supervisor dengan pemeriksaan mandiri terstruktur.'
-      },
-      {
-        id: 'REVISI', shape: 'rect', cx: 825, cy: 1175, w: 210, h: 66, lane: 3,
-        code: 'PERBAIKAN', title: 'Revisi Narasi / No. Lampiran', sub: 'Loop kembali ke Self-Review',
-        days: 2, editableDays: true, category: 'loop',
-        babs: ['Bab 1–6 & Konsistensi Lampiran 1–20'],
-        role: 'PIC Utama',
-        steps: [
-          'Perbaiki ketidaksesuaian nomor rujukan lampiran, periode, atau redaksi kesimpulan.',
-          'Lakukan verifikasi ulang pada titik Self-Review hingga seluruh checklist hijau.'
-        ],
-        justifikasi: 'Di pola lama tanpa template & checklist, revisi memakan tambahan +2 HK. Dengan template baku, lolos sekali jalan (0 HK rework).'
-      },
-      {
-        id: 'FINISH', shape: 'pill', cx: 515, cy: 1288, w: 360, h: 52, lane: 2,
-        code: '✅ FINISH', title: 'Draft PQR Final Siap Review Atasan', sub: 'Target selesai H24 • Aman CPOB',
-        days: 0, editableDays: false, category: 'terminal',
-        babs: ['Dokumen PQR Lengkap (Bab 1–6 + 20 Lampiran)'],
-        role: 'Serah Terima ke QA Supervisor / Approval',
-        steps: [
-          'Submit draft PQR lengkap (Bab 1–6 + 20 Lampiran) ke QA Supervisor.',
-          'Update status produk di aplikasi VERIQ menjadi Done / Siap Review (tercatat otomatis di Audit Log).'
-        ],
-        justifikasi: 'Seluruh 20 Lampiran & Bab 1–6 selesai tepat waktu (24 HK) secara seragam antar 3 PIC, fleksibel terhadap EBR/PPI, dan 100% patuh CPOB.'
-      }
-    ];
+    const state = {
+      pathway: 'tio_muter',
+      preset: 'opt24',
+      customDur: false,
+      bantuanOn: true,
+      days: { ...PRESETS.opt24.days },
+      playing: true,
+      pulseNodeId: null
+    };
 
-    function defaultState() {
-      const customPos = {};
-      const customDays = {};
-      const customTitle = {};
-      const customNote = {};
-      return {
-        decisions: { ...DEFAULT_DECISIONS },
-        selectedId: 'LOAD_BAL',
-        dragMode: false,
-        zoom: 1,
-        customPos,
-        customDays,
-        customTitle,
-        customNote
-      };
-    }
+    let animRaf = null, animIdx = 0, animT = 0, animLast = 0;
 
-    let state = loadState();
-    let zoom = state.zoom || 1;
-    let dragInfo = null;
-
-    // Animation engine state
-    let animPlaying = false;
-    let animRaf = null;
-    let animEdgeIdx = 0;
-    let animT = 0;
-    let animLastTs = 0;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        const def = defaultState();
-        return {
-          ...def,
-          ...parsed,
-          decisions: { ...def.decisions, ...(parsed.decisions || {}) },
-          customPos: parsed.customPos || {},
-          customDays: parsed.customDays || {},
-          customTitle: parsed.customTitle || {},
-          customNote: parsed.customNote || {}
-        };
-      } catch (e) {
-        return defaultState();
-      }
-    }
-
-    function saveState() {
-      state.zoom = zoom;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
-
-    function getNode(id) {
-      const base = BASE_NODES.find(n => n.id === id);
-      if (!base) return null;
-      const pos = state.customPos[id];
-      const days = state.customDays[id] !== undefined ? state.customDays[id] : base.days;
-      const title = state.customTitle[id] !== undefined ? state.customTitle[id] : base.title;
-      const justifikasi = state.customNote[id] !== undefined ? state.customNote[id] : base.justifikasi;
-      return {
-        ...base,
-        cx: pos ? pos.cx : base.cx,
-        cy: pos ? pos.cy : base.cy,
-        days,
-        title,
-        justifikasi
-      };
-    }
-
-    function getAllNodes() {
-      return BASE_NODES.map(b => getNode(b.id));
-    }
-
-    // Build all edges dynamically from current node coordinates + active states!
-    function buildEdges() {
-      const n = {};
-      getAllNodes().forEach(x => n[x.id] = x);
-      const d = state.decisions;
-
-      const top = (id) => [n[id].cx, n[id].cy - n[id].h / 2];
-      const bot = (id) => [n[id].cx, n[id].cy + n[id].h / 2];
-      const left = (id) => [n[id].cx - n[id].w / 2, n[id].cy];
-      const right = (id) => [n[id].cx + n[id].w / 2, n[id].cy];
-
-      const edges = [
-        // Start -> 3 Parallel Tracks
-        {
-          id: 'e_start_left', from: 'START', to: 'L1_3', active: true, tone: 'primary',
-          pts: [bot('START'), [n.START.cx, n.START.cy + 48], [n.L1_3.cx, n.START.cy + 48], top('L1_3')],
-          label: 'Jalur 1 (Cepat)', lpos: [275, n.START.cy + 40]
-        },
-        {
-          id: 'e_start_mid', from: 'START', to: 'PRECHECK', active: true, tone: 'primary',
-          pts: [bot('START'), top('PRECHECK')],
-          label: 'Jalur 2 (Inti)', lpos: [n.START.cx, (bot('START')[1] + top('PRECHECK')[1]) / 2 + 8]
-        },
-        {
-          id: 'e_start_right', from: 'START', to: 'REQ_H1', active: true, tone: 'primary',
-          pts: [bot('START'), [n.START.cx, n.START.cy + 48], [n.REQ_H1.cx, n.START.cy + 48], top('REQ_H1')],
-          label: 'Jalur 3 (Request H1)', lpos: [850, n.START.cy + 40]
-        },
-
-        // Left track
-        { id: 'e_l1_l4', from: 'L1_3', to: 'L4_5', active: true, tone: 'primary', pts: [bot('L1_3'), top('L4_5')] },
-        { id: 'e_l4_l9', from: 'L4_5', to: 'L9_12', active: true, tone: 'primary', pts: [bot('L4_5'), top('L9_12')] },
-        {
-          id: 'e_l9_g3', from: 'L9_12', to: 'GATE3_LOCK', active: true, tone: 'primary',
-          pts: [bot('L9_12'), [n.L9_12.cx, n.GATE3_LOCK.cy - 54], [n.GATE3_LOCK.cx - 80, n.GATE3_LOCK.cy - 54], [n.GATE3_LOCK.cx - 80, top('GATE3_LOCK')[1]]]
-        },
-
-        // Center Track: Precheck -> D_PPI
-        { id: 'e_pre_dppi', from: 'PRECHECK', to: 'D_PPI', active: true, tone: 'primary', pts: [bot('PRECHECK'), top('D_PPI')] },
-
-        // D_PPI -> FIX_PPI (TIDAK) + Loopback
-        {
-          id: 'e_dppi_no', from: 'D_PPI', to: 'FIX_PPI', active: !d.ppiOk, tone: 'error',
-          pts: [right('D_PPI'), left('FIX_PPI')],
-          label: 'TIDAK', lpos: [(right('D_PPI')[0] + left('FIX_PPI')[0]) / 2, n.D_PPI.cy - 12]
-        },
-        {
-          id: 'e_fix_loop', from: 'FIX_PPI', to: 'D_PPI', active: !d.ppiOk, tone: 'error',
-          pts: [top('FIX_PPI'), [n.FIX_PPI.cx, n.D_PPI.cy - 70], [n.D_PPI.cx, n.D_PPI.cy - 70]],
-          label: 'Cek Ulang', lpos: [(n.FIX_PPI.cx + n.D_PPI.cx) / 2 + 25, n.D_PPI.cy - 78]
-        },
-        // D_PPI -> D_BATCH (YA)
-        {
-          id: 'e_dppi_yes', from: 'D_PPI', to: 'D_BATCH', active: true, tone: d.ppiOk ? 'success' : 'warning',
-          pts: [bot('D_PPI'), top('D_BATCH')],
-          label: d.ppiOk ? 'YA (Lengkap)' : 'Setelah Lengkap', lpos: [n.D_PPI.cx, (bot('D_PPI')[1] + top('D_BATCH')[1]) / 2]
-        },
-
-        // D_BATCH -> LOAD_BAL (YA) -> EXCEL_PREP
-        {
-          id: 'e_dbatch_yes', from: 'D_BATCH', to: 'LOAD_BAL', active: d.extremeBatch, tone: 'warning',
-          pts: [right('D_BATCH'), left('LOAD_BAL')],
-          label: 'YA (1.000 Batch)', lpos: [(right('D_BATCH')[0] + left('LOAD_BAL')[0]) / 2, n.D_BATCH.cy - 12]
-        },
-        {
-          id: 'e_lb_excel', from: 'LOAD_BAL', to: 'EXCEL_PREP', active: d.extremeBatch, tone: d.loadBalActive ? 'success' : 'warning',
-          pts: [bot('LOAD_BAL'), [n.LOAD_BAL.cx, n.EXCEL_PREP.cy - 62], [n.EXCEL_PREP.cx + 42, n.EXCEL_PREP.cy - 62], [n.EXCEL_PREP.cx + 42, top('EXCEL_PREP')[1]]],
-          label: d.loadBalActive ? 'Bantu L6–L8 & L13' : '1 PIC (+9 HK)', lpos: [710, n.EXCEL_PREP.cy - 70]
-        },
-        // D_BATCH -> EXCEL_PREP (TIDAK)
-        {
-          id: 'e_dbatch_no', from: 'D_BATCH', to: 'EXCEL_PREP', active: !d.extremeBatch, tone: 'primary',
-          pts: [bot('D_BATCH'), top('EXCEL_PREP')],
-          label: 'TIDAK (Normal)', lpos: [n.D_BATCH.cx - 56, (bot('D_BATCH')[1] + top('EXCEL_PREP')[1]) / 2]
-        },
-
-        // EXCEL_PREP -> D_MINITAB
-        { id: 'e_excel_dmin', from: 'EXCEL_PREP', to: 'D_MINITAB', active: true, tone: 'primary', pts: [bot('EXCEL_PREP'), top('D_MINITAB')] },
-
-        // D_MINITAB -> L13_STAB (YA: Padat -> Kerjakan L13 dulu!)
-        {
-          id: 'e_dmin_busy', from: 'D_MINITAB', to: 'L13_STAB', active: d.minitabBusy, tone: 'success',
-          pts: [right('D_MINITAB'), left('L13_STAB')],
-          label: 'YA (Padat)', lpos: [(right('D_MINITAB')[0] + left('L13_STAB')[0]) / 2, n.D_MINITAB.cy - 12]
-        },
-        // L13_STAB -> MINITAB_RUN (when Minitab was busy -> return to Minitab once free!)
-        {
-          id: 'e_l13_to_min', from: 'L13_STAB', to: 'MINITAB_RUN', active: d.minitabBusy, tone: 'success',
-          pts: [bot('L13_STAB'), [n.L13_STAB.cx, n.MINITAB_RUN.cy - 58], [n.MINITAB_RUN.cx + 48, n.MINITAB_RUN.cy - 58], [n.MINITAB_RUN.cx + 48, top('MINITAB_RUN')[1]]],
-          label: 'Slot Kosong → Minitab', lpos: [722, n.MINITAB_RUN.cy - 66]
-        },
-        // D_MINITAB -> MINITAB_RUN (TIDAK: Kosong / Shift 2-3 -> Minitab langsung!)
-        {
-          id: 'e_dmin_free', from: 'D_MINITAB', to: 'MINITAB_RUN', active: !d.minitabBusy, tone: 'primary',
-          pts: [bot('D_MINITAB'), top('MINITAB_RUN')],
-          label: 'TIDAK (Kosong/S2)', lpos: [n.D_MINITAB.cx - 64, (bot('D_MINITAB')[1] + top('MINITAB_RUN')[1]) / 2]
-        },
-        // MINITAB_RUN -> L13_STAB (when Minitab was free, L13 runs right after/parallel before Gate 3!)
-        {
-          id: 'e_min_to_l13', from: 'MINITAB_RUN', to: 'L13_STAB', active: !d.minitabBusy, tone: 'primary',
-          pts: [right('MINITAB_RUN'), [n.L13_STAB.cx, n.MINITAB_RUN.cy], bot('L13_STAB')],
-          label: 'Lanjut L13 Excel', lpos: [735, n.MINITAB_RUN.cy - 10]
-        },
-        // L13_STAB -> GATE3_LOCK (when !minitabBusy, exits right side of L13 down to Gate 3!)
-        {
-          id: 'e_l13_g3', from: 'L13_STAB', to: 'GATE3_LOCK', active: !d.minitabBusy, tone: 'primary',
-          pts: [right('L13_STAB'), [n.L13_STAB.cx + 132, n.L13_STAB.cy], [n.L13_STAB.cx + 132, n.GATE3_LOCK.cy - 54], [n.GATE3_LOCK.cx + 55, n.GATE3_LOCK.cy - 54], [n.GATE3_LOCK.cx + 55, top('GATE3_LOCK')[1]]]
-        },
-        // MINITAB_RUN -> GATE3_LOCK (direct when minitabBusy=true because L13 already done!)
-        {
-          id: 'e_min_g3', from: 'MINITAB_RUN', to: 'GATE3_LOCK', active: d.minitabBusy, tone: 'primary',
-          pts: [bot('MINITAB_RUN'), top('GATE3_LOCK')]
-        },
-
-        // Right Track: External Data Fast-Track
-        { id: 'e_req_wait', from: 'REQ_H1', to: 'WAIT_PAR', active: true, tone: 'primary', pts: [bot('REQ_H1'), top('WAIT_PAR')] },
-        { id: 'e_wait_dext', from: 'WAIT_PAR', to: 'D_EXT', active: true, tone: 'primary', pts: [bot('WAIT_PAR'), top('D_EXT')] },
-        {
-          id: 'e_dext_no', from: 'D_EXT', to: 'FOLLOWUP', active: !d.extReady, tone: 'error',
-          pts: [right('D_EXT'), left('FOLLOWUP')],
-          label: 'BELUM', lpos: [(right('D_EXT')[0] + left('FOLLOWUP')[0]) / 2, n.D_EXT.cy - 12]
-        },
-        {
-          id: 'e_fup_loop', from: 'FOLLOWUP', to: 'D_EXT', active: !d.extReady, tone: 'error',
-          pts: [top('FOLLOWUP'), [n.FOLLOWUP.cx, n.D_EXT.cy - 70], [n.D_EXT.cx, n.D_EXT.cy - 70]],
-          label: 'Konfirmasi', lpos: [(n.FOLLOWUP.cx + n.D_EXT.cx) / 2 + 15, n.D_EXT.cy - 78]
-        },
-        {
-          id: 'e_dext_yes', from: 'D_EXT', to: 'L14_20', active: true, tone: d.extReady ? 'success' : 'warning',
-          pts: [bot('D_EXT'), top('L14_20')],
-          label: d.extReady ? 'SUDAH' : 'Setelah Masuk', lpos: [n.D_EXT.cx, (bot('D_EXT')[1] + top('L14_20')[1]) / 2]
-        },
-        {
-          id: 'e_l14_g3', from: 'L14_20', to: 'GATE3_LOCK', active: true, tone: 'primary',
-          pts: [bot('L14_20'), [n.L14_20.cx, n.GATE3_LOCK.cy - 54], [n.GATE3_LOCK.cx + 110, n.GATE3_LOCK.cy - 54], [n.GATE3_LOCK.cx + 110, top('GATE3_LOCK')[1]]]
-        },
-
-        // Closing Track: GATE 3 -> BAB_WRITE -> D_REVIEW -> FINISH
-        { id: 'e_g3_bab', from: 'GATE3_LOCK', to: 'BAB_WRITE', active: true, tone: 'primary', pts: [bot('GATE3_LOCK'), top('BAB_WRITE')] },
-        { id: 'e_bab_drev', from: 'BAB_WRITE', to: 'D_REVIEW', active: true, tone: 'primary', pts: [bot('BAB_WRITE'), top('D_REVIEW')] },
-        {
-          id: 'e_drev_no', from: 'D_REVIEW', to: 'REVISI', active: !d.reviewPass, tone: 'error',
-          pts: [right('D_REVIEW'), left('REVISI')],
-          label: 'REVISI', lpos: [(right('D_REVIEW')[0] + left('REVISI')[0]) / 2, n.D_REVIEW.cy - 12]
-        },
-        {
-          id: 'e_rev_loop', from: 'REVISI', to: 'D_REVIEW', active: !d.reviewPass, tone: 'error',
-          pts: [top('REVISI'), [n.REVISI.cx, n.D_REVIEW.cy - 68], [n.D_REVIEW.cx, n.D_REVIEW.cy - 68]],
-          label: 'Cek Ulang', lpos: [(n.REVISI.cx + n.D_REVIEW.cx) / 2 + 20, n.D_REVIEW.cy - 76]
-        },
-        {
-          id: 'e_drev_yes', from: 'D_REVIEW', to: 'FINISH', active: true, tone: d.reviewPass ? 'success' : 'warning',
-          pts: [bot('D_REVIEW'), top('FINISH')],
-          label: d.reviewPass ? 'PASS (Lolos)' : 'Setelah Revisi', lpos: [n.D_REVIEW.cx, (bot('D_REVIEW')[1] + top('FINISH')[1]) / 2]
+    function computeSchedule() {
+      const pw = PATHWAYS[state.pathway];
+      let cursor = 1, stepNum = 0;
+      const meta = {};
+      pw.order.forEach(id => {
+        const hk = state.days[id] || 0;
+        stepNum++;
+        if (id === 'MUTER_TTD') {
+          meta[id] = { step: stepNum, hk: 0, startH: cursor, endH: cursor, muter: true };
+        } else {
+          const startH = cursor;
+          const endH = cursor + hk - 1;
+          cursor = endH + 1;
+          meta[id] = { step: stepNum, hk, startH, endH };
         }
-      ];
+      });
+      const lamp = (state.days.L13_STAB || 0) + (state.days.DATA_BERAT || 0) + (state.days.DATA_CEPAT || 0) + (state.days.EKSTERNAL || 0);
+      const bab = state.days.BAB_WRITE || 0;
+      const total = lamp + bab;
+      const diff = 35 - total;
+      const pct = Math.round((diff / 35) * 100);
+      return { meta, lamp, bab, total, diff, pct, pw };
+    }
+
+    function buildEdges() {
+      const byId = {};
+      NODES.forEach(n => byId[n.id] = n);
+      const T = id => [byId[id].cx, byId[id].cy - byId[id].h / 2];
+      const B = id => [byId[id].cx, byId[id].cy + byId[id].h / 2];
+      const L = id => [byId[id].cx - byId[id].w / 2, byId[id].cy];
+      const R = id => [byId[id].cx + byId[id].w / 2, byId[id].cy];
+
+      const pw = state.pathway;
+      const edges = [];
+
+      if (pw === 'tio_muter') {
+        // Opsi A: #1 Data Cepat -> #2 Data Berat -> #3 Eksternal -> #4 Bab 1-6 -> #5 Sirkulasi Approval Awal (TS/FUPP/CC, sisa QC) + Stabilita Akhir -> TTD QC -> Selesai
+        edges.push(
+          { id: 'a1', from: 'START', to: 'D_POV', active: true, tone: 'primary', pts: [R('START'), [162, 376], [162, 204], L('D_POV')] },
+          { id: 'a2', from: 'D_POV', to: 'DATA_CEPAT', active: true, tone: 'warning', pts: [B('D_POV'), [276, 300], [388, 300], [388, 564], L('DATA_CEPAT')], label: 'Opsi A: Stabilita di Akhir', lpos: [306, 300] },
+          { id: 'a3', from: 'DATA_CEPAT', to: 'DATA_BERAT', active: true, tone: 'primary', pts: [T('DATA_CEPAT'), B('DATA_BERAT')], label: '#1 → #2', lpos: [604, 470] },
+          { id: 'a4', from: 'DATA_BERAT', to: 'EKSTERNAL', active: true, tone: 'primary', pts: [R('DATA_BERAT'), [732, 376], [732, 272], L('EKSTERNAL')], label: '#2 → #3', lpos: [732, 294] },
+          { id: 'a5', from: 'EKSTERNAL', to: 'BAB_WRITE', active: true, tone: 'primary', pts: [B('EKSTERNAL'), T('BAB_WRITE')], label: '#3 → #4', lpos: [924, 386] },
+          { id: 'a6', from: 'BAB_WRITE', to: 'MUTER_TTD', active: true, tone: 'success', pts: [R('BAB_WRITE'), [1021, 502], [1021, 272], L('MUTER_TTD')], label: 'Sirkulasi TTD', lpos: [1021, 386] },
+          { id: 'a7', from: 'MUTER_TTD', to: 'FINISH', active: true, tone: 'success', pts: [B('MUTER_TTD'), T('FINISH')], label: 'Final TTD QC', lpos: [1154, 386] },
+          // Parallel final entry: L13 Stabilita finishes at end & feeds into final QC sign-off
+          { id: 'b_stab', from: 'L13_STAB', to: 'MUTER_TTD', active: true, tone: 'warning', pts: [[672, 137], [672, 92], [1214, 92], [1214, 221]], label: 'Stabilita Masuk Akhir → TTD QC', lpos: [942, 92] },
+          { id: 'bg1', from: 'D_POV', to: 'L13_STAB', active: false, tone: 'primary', pts: [R('D_POV'), [388, 204], [388, 188], L('L13_STAB')] }
+        );
+      } else if (pw === 'naira_stab') {
+        // Opsi B: #1 Stabilita Awal (lengkap/parsial) -> #2 Data Berat -> #3 Data Cepat -> #4 Eksternal -> #5 Bab 1-6 -> Approval -> Selesai
+        edges.push(
+          { id: 'a1', from: 'START', to: 'D_POV', active: true, tone: 'primary', pts: [R('START'), [162, 376], [162, 204], L('D_POV')] },
+          { id: 'a2', from: 'D_POV', to: 'L13_STAB', active: true, tone: 'success', pts: [R('D_POV'), [388, 204], [388, 188], L('L13_STAB')], label: 'Opsi B: Stabilita Awal', lpos: [340, 134] },
+          { id: 'a3', from: 'L13_STAB', to: 'DATA_BERAT', active: true, tone: 'primary', pts: [B('L13_STAB'), T('DATA_BERAT')], label: '#1 → #2', lpos: [604, 282] },
+          { id: 'a4', from: 'DATA_BERAT', to: 'DATA_CEPAT', active: true, tone: 'primary', pts: [B('DATA_BERAT'), T('DATA_CEPAT')], label: '#2 → #3', lpos: [604, 470] },
+          { id: 'a5', from: 'DATA_CEPAT', to: 'EKSTERNAL', active: true, tone: 'primary', pts: [R('DATA_CEPAT'), [732, 564], [732, 272], L('EKSTERNAL')], label: '#3 → #4', lpos: [732, 294] },
+          { id: 'a6', from: 'EKSTERNAL', to: 'BAB_WRITE', active: true, tone: 'primary', pts: [B('EKSTERNAL'), T('BAB_WRITE')], label: '#4 → #5', lpos: [924, 386] },
+          { id: 'a7', from: 'BAB_WRITE', to: 'FINISH', active: true, tone: 'success', pts: [R('BAB_WRITE'), L('FINISH')], label: 'TTD', lpos: [1021, 502] },
+          { id: 'bg1', from: 'BAB_WRITE', to: 'MUTER_TTD', active: false, tone: 'success', pts: [R('BAB_WRITE'), [1021, 502], [1021, 272], L('MUTER_TTD')] }
+        );
+      } else if (pw === 'heavy_first') {
+        // Opsi C: #1 Data Berat -> #2 Data Cepat -> #3 Stabilita -> #4 Eksternal -> #5 Bab 1-6 -> Selesai
+        edges.push(
+          { id: 'a1', from: 'START', to: 'DATA_BERAT', active: true, tone: 'primary', pts: [R('START'), L('DATA_BERAT')], label: 'Opsi C: Data Berat', lpos: [284, 376] },
+          { id: 'a2', from: 'DATA_BERAT', to: 'DATA_CEPAT', active: true, tone: 'primary', pts: [B('DATA_BERAT'), T('DATA_CEPAT')], label: '#1 → #2', lpos: [604, 470] },
+          { id: 'a3', from: 'DATA_CEPAT', to: 'L13_STAB', active: true, tone: 'primary', pts: [R('DATA_CEPAT'), [722, 564], [722, 206], [700, 206]], label: '#2 → #3', lpos: [732, 470] },
+          { id: 'a4', from: 'L13_STAB', to: 'EKSTERNAL', active: true, tone: 'primary', pts: [[700, 170], [744, 170], [744, 272], L('EKSTERNAL')], label: '#3 → #4', lpos: [732, 282] },
+          { id: 'a5', from: 'EKSTERNAL', to: 'BAB_WRITE', active: true, tone: 'primary', pts: [B('EKSTERNAL'), T('BAB_WRITE')], label: '#4 → #5', lpos: [924, 386] },
+          { id: 'a6', from: 'BAB_WRITE', to: 'FINISH', active: true, tone: 'success', pts: [R('BAB_WRITE'), L('FINISH')], label: 'TTD', lpos: [1021, 502] },
+          { id: 'bg1', from: 'START', to: 'D_POV', active: false, tone: 'primary', pts: [R('START'), [162, 376], [162, 204], L('D_POV')] }
+        );
+      } else {
+        // Opsi D: #1 Data Cepat -> #2 Data Berat -> #3 Stabilita -> #4 Eksternal -> #5 Bab 1-6 -> Selesai
+        edges.push(
+          { id: 'a1', from: 'START', to: 'DATA_CEPAT', active: true, tone: 'primary', pts: [R('START'), [162, 376], [162, 652], [390, 652], [390, 564], L('DATA_CEPAT')], label: 'Opsi D: Data Cepat', lpos: [276, 652] },
+          { id: 'a2', from: 'DATA_CEPAT', to: 'DATA_BERAT', active: true, tone: 'primary', pts: [T('DATA_CEPAT'), B('DATA_BERAT')], label: '#1 → #2', lpos: [604, 470] },
+          { id: 'a3', from: 'DATA_BERAT', to: 'L13_STAB', active: true, tone: 'primary', pts: [T('DATA_BERAT'), B('L13_STAB')], label: '#2 → #3', lpos: [604, 282] },
+          { id: 'a4', from: 'L13_STAB', to: 'EKSTERNAL', active: true, tone: 'primary', pts: [R('L13_STAB'), [732, 188], [732, 272], L('EKSTERNAL')], label: '#3 → #4', lpos: [732, 294] },
+          { id: 'a5', from: 'EKSTERNAL', to: 'BAB_WRITE', active: true, tone: 'primary', pts: [B('EKSTERNAL'), T('BAB_WRITE')], label: '#4 → #5', lpos: [924, 386] },
+          { id: 'a6', from: 'BAB_WRITE', to: 'FINISH', active: true, tone: 'success', pts: [R('BAB_WRITE'), L('FINISH')], label: 'TTD', lpos: [1021, 502] },
+          { id: 'bg1', from: 'START', to: 'D_POV', active: false, tone: 'primary', pts: [R('START'), [162, 376], [162, 204], L('D_POV')] }
+        );
+      }
+
+      // PIC PQR & Dukungan Tim connector
+      edges.push({
+        id: 'e_bantu', from: 'BANTUAN', to: 'DATA_BERAT', active: state.bantuanOn, tone: 'success',
+        pts: [R('BANTUAN'), [406, 564], [406, 404], [L('DATA_BERAT')[0], 404]],
+        label: state.bantuanOn ? 'Dukungan Tim (-2 HK)' : 'Dukungan OFF',
+        lpos: [302, 478]
+      });
+
       return edges;
     }
 
-    function computeMetrics() {
-      const d = state.decisions;
-      const g = (id) => getNode(id).days;
-      const baseLamp = g('L1_3') + g('L4_5') + g('L9_12') + g('EXCEL_PREP') + g('MINITAB_RUN') + g('L13_STAB') + g('L14_20');
-      const baseBab = g('BAB_WRITE');
-
-      let extraLamp = 0;
-      let extraBab = 0;
-      const activeBranches = [];
-
-      if (!d.ppiOk) {
-        extraLamp += g('FIX_PPI');
-        activeBranches.push(`Rework PPI (+${g('FIX_PPI')} HK)`);
-      }
-      if (d.extremeBatch) {
-        if (d.loadBalActive) {
-          activeBranches.push('1.000 Batch + Load Balancing (0 HK ekstra)');
-        } else {
-          extraLamp += 9;
-          activeBranches.push('1.000 Batch Sendirian (+9 HK)');
-        }
-      }
-      if (!d.minitabParallel) {
-        extraLamp += 2;
-        activeBranches.push('Antri Minitab Cara Lama (+2 HK)');
-      } else if (d.minitabBusy) {
-        activeBranches.push('Minitab Padat → Belok L13 Paralel (0 HK tunggu)');
-      }
-      if (!d.extReady) {
-        extraLamp += g('FOLLOWUP');
-        activeBranches.push(`Follow-Up Eksternal (+${g('FOLLOWUP')} HK)`);
-      }
-      if (!d.reviewPass) {
-        extraBab += g('REVISI');
-        activeBranches.push(`Revisi Akhir (+${g('REVISI')} HK)`);
-      }
-
-      const lampTotal = baseLamp + extraLamp;
-      const babTotal = baseBab + extraBab;
-      const total = lampTotal + babTotal;
-      const baseline = 35;
-      const diff = baseline - total;
-      const pct = Math.round((diff / baseline) * 100);
-
-      // Determine active nodes set for dimming inactive branch nodes
-      const activeNodes = new Set([
-        'START', 'L1_3', 'L4_5', 'L9_12', 'PRECHECK', 'D_PPI', 'D_BATCH', 'EXCEL_PREP',
-        'D_MINITAB', 'L13_STAB', 'MINITAB_RUN', 'REQ_H1', 'WAIT_PAR', 'D_EXT', 'L14_20',
-        'GATE3_LOCK', 'BAB_WRITE', 'D_REVIEW', 'FINISH'
-      ]);
-      if (!d.ppiOk) activeNodes.add('FIX_PPI');
-      if (d.extremeBatch) activeNodes.add('LOAD_BAL');
-      if (!d.extReady) activeNodes.add('FOLLOWUP');
-      if (!d.reviewPass) activeNodes.add('REVISI');
-
-      return { lampTotal, babTotal, total, baseline, diff, pct, activeBranches, activeNodes };
+    function getAnimEdges() {
+      return buildEdges().filter(e => e.active && e.id.startsWith('a'));
     }
 
-    // Ordered sequence of active center-focused edges for smooth "▶ Putar Animasi Alur"
-    function getAnimationPathEdges() {
-      const edges = buildEdges();
-      const byId = {};
-      edges.forEach(e => byId[e.id] = e);
-      const d = state.decisions;
-      const seq = ['e_start_mid', 'e_pre_dppi'];
-      if (!d.ppiOk) seq.push('e_dppi_no', 'e_fix_loop');
-      seq.push('e_dppi_yes');
-      if (d.extremeBatch) seq.push('e_dbatch_yes', 'e_lb_excel');
-      else seq.push('e_dbatch_no');
-      seq.push('e_excel_dmin');
-      if (d.minitabBusy) seq.push('e_dmin_busy', 'e_l13_to_min', 'e_min_g3');
-      else seq.push('e_dmin_free', 'e_min_to_l13', 'e_l13_g3');
-      seq.push('e_g3_bab', 'e_bab_drev');
-      if (!d.reviewPass) seq.push('e_drev_no', 'e_rev_loop');
-      seq.push('e_drev_yes');
-      return seq.map(id => byId[id]).filter(Boolean);
+    // Direct Diagram Interactions (Zero External Toolbars!)
+    function onNodeClick(id) {
+      if (id === 'START' || id === 'FINISH') {
+        cyclePreset();
+        return;
+      }
+      if (id === 'D_POV') {
+        switchPathway(state.pathway === 'tio_muter' ? 'naira_stab' : 'tio_muter');
+      } else if (id === 'L13_STAB') {
+        switchPathway('naira_stab');
+      } else if (id === 'DATA_BERAT') {
+        switchPathway('heavy_first');
+      } else if (id === 'DATA_CEPAT') {
+        switchPathway('fast_first');
+      } else if (id === 'MUTER_TTD') {
+        switchPathway('tio_muter');
+      } else if (id === 'BANTUAN') {
+        toggleBantuan();
+      }
     }
 
-    // --- USER ACTIONS ---
-    function applyScenario(sc) {
-      stopAnim();
-      state.customDays = {};
-      if (sc === 'optimal24') {
-        state.decisions = { ...DEFAULT_DECISIONS };
-        state.selectedId = 'GATE3_LOCK';
-      } else if (sc === 'old35') {
-        // Exact 35 HK: base 24 + FIX_PPI(2) + Antri Minitab(2) + FOLLOWUP(3) + REVISI(2) + L6/L4-5(2) = 35!
-        state.decisions = {
-          ppiOk: false,
-          extremeBatch: false,
-          loadBalActive: false,
-          minitabBusy: false,
-          minitabParallel: false,
-          extReady: false,
-          reviewPass: false
-        };
-        state.customDays = { EXCEL_PREP: 8 }; // +2 HK without SMED/template -> total exact 35 HK!
-        state.selectedId = 'FIX_PPI';
-      } else if (sc === 'batch1000') {
-        state.decisions = {
-          ...DEFAULT_DECISIONS,
-          extremeBatch: true,
-          loadBalActive: true
-        };
-        state.selectedId = 'LOAD_BAL';
-      } else if (sc === 'minitabBusy') {
-        state.decisions = {
-          ...DEFAULT_DECISIONS,
-          minitabBusy: true,
-          minitabParallel: true
-        };
-        state.selectedId = 'L13_STAB';
-      }
-      saveState();
+    function switchPathway(pw) {
+      state.pathway = pw;
+      animIdx = 0;
+      animT = 0;
+      state.pulseNodeId = null;
       render();
     }
 
-    function toggleDecision(key) {
-      stopAnim();
-      state.decisions[key] = !state.decisions[key];
-      // Select corresponding diamond or triggered branch node so user immediately sees justification!
-      if (key === 'ppiOk') state.selectedId = state.decisions.ppiOk ? 'D_PPI' : 'FIX_PPI';
-      if (key === 'extremeBatch') state.selectedId = state.decisions.extremeBatch ? 'LOAD_BAL' : 'D_BATCH';
-      if (key === 'minitabBusy') state.selectedId = state.decisions.minitabBusy ? 'L13_STAB' : 'MINITAB_RUN';
-      if (key === 'extReady') state.selectedId = state.decisions.extReady ? 'L14_20' : 'FOLLOWUP';
-      if (key === 'reviewPass') state.selectedId = state.decisions.reviewPass ? 'FINISH' : 'REVISI';
-      saveState();
+    function cyclePreset() {
+      const idx = PRESET_ORDER.indexOf(state.preset);
+      const next = PRESET_ORDER[(idx + 1) % PRESET_ORDER.length];
+      state.preset = next;
+      state.customDur = false;
+      state.days = { ...PRESETS[next].days };
+      state.bantuanOn = PRESETS[next].bantuan;
       render();
     }
 
-    function toggleSubFlag(key) {
-      stopAnim();
-      state.decisions[key] = !state.decisions[key];
-      saveState();
-      render();
-    }
-
-    function selectNode(id, fromClick = false) {
-      const node = getNode(id);
-      if (!node) return;
-      // If user clicks directly on a Decision Diamond while NOT in drag mode, flip its branch AND select it!
-      if (fromClick && !state.dragMode && node.decisionKey) {
-        state.decisions[node.decisionKey] = !state.decisions[node.decisionKey];
-        stopAnim();
+    function toggleBantuan() {
+      state.bantuanOn = !state.bantuanOn;
+      state.customDur = true;
+      if (state.bantuanOn) {
+        state.days.DATA_BERAT = Math.max(4, state.days.DATA_BERAT - 2);
+      } else {
+        state.days.DATA_BERAT = state.days.DATA_BERAT + 2;
       }
-      state.selectedId = id;
-      saveState();
       render();
     }
 
-    function adjustNodeDays(id, delta) {
-      const node = getNode(id);
-      if (!node || !node.editableDays) return;
-      const next = Math.max(1, node.days + delta);
-      state.customDays[id] = next;
-      saveState();
+    function adjustDays(id, delta) {
+      if (state.days[id] === undefined) return;
+      state.days[id] = Math.max(1, state.days[id] + delta);
+      state.customDur = true;
       render();
     }
 
-    function updateNodeTitle(id, val) {
-      state.customTitle[id] = val;
-      saveState();
-      renderSvg();
+    function togglePlay() {
+      state.playing = !state.playing;
+      renderMiniCtrl();
+      if (state.playing) {
+        animLast = performance.now();
+        document.getElementById('layerOrb').style.display = 'block';
+        animRaf = requestAnimationFrame(tick);
+      } else if (animRaf) {
+        cancelAnimationFrame(animRaf);
+        animRaf = null;
+      }
     }
 
-    function updateNodeNote(id, val) {
-      state.customNote[id] = val;
-      saveState();
-    }
-
-    function toggleDragMode() {
-      state.dragMode = !state.dragMode;
-      saveState();
-      render();
-    }
-
-    function setZoom(z) {
-      zoom = Math.max(0.6, Math.min(1.5, Math.round(z * 10) / 10));
-      saveState();
-      applyZoom();
-    }
-
-    function applyZoom() {
-      const wrap = document.getElementById('svgWrap');
-      wrap.style.transform = `scale(${zoom})`;
-      document.getElementById('zoomLabel').textContent = `${Math.round(zoom * 100)}%`;
-    }
-
-    function resetAll() {
-      stopAnim();
-      state = defaultState();
-      zoom = 1;
-      saveState();
-      render();
-    }
-
-    // --- DRAG NODES FREELY ON SVG CANVAS ---
-    function getSvgPoint(ev) {
-      const svg = document.getElementById('flowSvg');
-      const pt = svg.createSVGPoint();
-      const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
-      const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
-      pt.x = clientX;
-      pt.y = clientY;
-      return pt.matrixTransform(svg.getScreenCTM().inverse());
-    }
-
-    function onNodePointerDown(ev, id) {
-      if (!state.dragMode) return;
-      ev.preventDefault();
-      stopAnim();
-      const p = getSvgPoint(ev);
-      const node = getNode(id);
-      dragInfo = { id, offX: p.x - node.cx, offY: p.y - node.cy, moved: false };
-      state.selectedId = id;
-    }
-
-    window.addEventListener('pointermove', (ev) => {
-      if (!dragInfo) return;
-      const p = getSvgPoint(ev);
-      const nx = Math.max(120, Math.min(1300, Math.round(p.x - dragInfo.offX)));
-      const ny = Math.max(40, Math.min(1290, Math.round(p.y - dragInfo.offY)));
-      state.customPos[dragInfo.id] = { cx: nx, cy: ny };
-      dragInfo.moved = true;
-      renderSvg();
-    });
-
-    window.addEventListener('pointerup', () => {
-      if (!dragInfo) return;
-      const id = dragInfo.id;
-      dragInfo = null;
-      saveState();
-      renderInspector();
-    });
-
-    // --- SMOOTH ANIMATION ENGINE ---
-    function polylineLength(pts) {
-      let total = 0;
-      const segs = [];
+    // Smooth Continuous Animated Orb
+    function polyLen(pts) {
+      let tot = 0; const segs = [];
       for (let i = 0; i < pts.length - 1; i++) {
-        const dx = pts[i + 1][0] - pts[i][0];
-        const dy = pts[i + 1][1] - pts[i][1];
-        const len = Math.hypot(dx, dy);
+        const len = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
         segs.push({ x1: pts[i][0], y1: pts[i][1], x2: pts[i + 1][0], y2: pts[i + 1][1], len });
-        total += len;
+        tot += len;
       }
-      return { total, segs };
+      return { tot, segs };
     }
 
-    function pointAtProgress(pts, t) {
-      const { total, segs } = polylineLength(pts);
-      let target = Math.max(0, Math.min(1, t)) * total;
+    function ptAt(pts, t) {
+      const { tot, segs } = polyLen(pts);
+      let d = Math.max(0, Math.min(1, t)) * tot;
       for (const s of segs) {
-        if (target <= s.len || s === segs[segs.length - 1]) {
-          const r = s.len > 0 ? target / s.len : 0;
+        if (d <= s.len || s === segs[segs.length - 1]) {
+          const r = s.len > 0 ? d / s.len : 0;
           return [s.x1 + (s.x2 - s.x1) * r, s.y1 + (s.y2 - s.y1) * r];
         }
-        target -= s.len;
+        d -= s.len;
       }
       return pts[0];
     }
 
-    function setOrbAt(x, y, show) {
-      const grp = document.getElementById('layerOrb');
-      grp.style.display = show ? 'block' : 'none';
-      if (show) {
-        document.getElementById('orbDot').setAttribute('cx', x);
-        document.getElementById('orbDot').setAttribute('cy', y);
-        document.getElementById('orbRing').setAttribute('cx', x);
-        document.getElementById('orbRing').setAttribute('cy', y);
-      }
+    function setOrb(x, y) {
+      document.getElementById('orbDot').setAttribute('cx', x);
+      document.getElementById('orbDot').setAttribute('cy', y);
+      document.getElementById('orbRing').setAttribute('cx', x);
+      document.getElementById('orbRing').setAttribute('cy', y);
     }
 
-    function togglePlay() {
-      if (animPlaying) {
-        stopAnim();
-      } else {
-        animPlaying = true;
-        animEdgeIdx = 0;
-        animT = 0;
-        animLastTs = performance.now();
-        document.getElementById('btnPlay').textContent = '⏸ Jeda Animasi';
-        animRaf = requestAnimationFrame(tickAnim);
-      }
-    }
-
-    function stopAnim() {
-      animPlaying = false;
-      if (animRaf) cancelAnimationFrame(animRaf);
-      animRaf = null;
-      const btn = document.getElementById('btnPlay');
-      if (btn) btn.textContent = '▶ Putar Animasi Alur';
-      setOrbAt(0, 0, false);
-    }
-
-    function tickAnim(ts) {
-      if (!animPlaying) return;
-      const dt = Math.min(0.06, (ts - animLastTs) / 1000);
-      animLastTs = ts;
-      const pathEdges = getAnimationPathEdges();
-      if (!pathEdges.length) { stopAnim(); return; }
-
-      const curEdge = pathEdges[animEdgeIdx];
-      const { total } = polylineLength(curEdge.pts);
-      const speedPx = 240; // smooth glide speed
-      animT += (speedPx * dt) / Math.max(60, total);
-
+    function tick(ts) {
+      if (!state.playing) return;
+      const dt = Math.min(0.06, Math.max(0, (ts - animLast) / 1000));
+      animLast = ts;
+      const list = getAnimEdges();
+      if (!list.length) return;
+      if (animIdx >= list.length) { animIdx = 0; animT = 0; }
+      const cur = list[animIdx];
+      const { tot } = polyLen(cur.pts);
+      animT += (250 * dt) / Math.max(70, tot);
       if (animT >= 1) {
-        // Highlight destination node smoothly!
-        state.selectedId = curEdge.to;
-        renderInspector();
-        renderSvgSelectionOnly();
-        animEdgeIdx++;
+        state.pulseNodeId = cur.to;
+        updatePulseClass();
+        animIdx = (animIdx + 1) % list.length;
         animT = 0;
-        if (animEdgeIdx >= pathEdges.length) {
-          const endPt = curEdge.pts[curEdge.pts.length - 1];
-          setOrbAt(endPt[0], endPt[1], true);
-          document.getElementById('animStepIndicator').textContent = `Selesai (${pathEdges.length}/${pathEdges.length} langkah)`;
-          animPlaying = false;
-          document.getElementById('btnPlay').textContent = '▶ Putar Ulang Alur';
-          return;
-        }
       }
-
-      const activeEdge = pathEdges[animEdgeIdx];
-      const [ox, oy] = pointAtProgress(activeEdge.pts, animT);
-      setOrbAt(ox, oy, true);
-      document.getElementById('animStepIndicator').textContent = `Langkah ${animEdgeIdx + 1}/${pathEdges.length}: ${activeEdge.from} → ${activeEdge.to}`;
-      animRaf = requestAnimationFrame(tickAnim);
+      const act = list[animIdx];
+      const [ox, oy] = ptAt(act.pts, animT);
+      setOrb(ox, oy);
+      animRaf = requestAnimationFrame(tick);
     }
 
-    function stepAnim(dir) {
-      stopAnim();
-      const pathEdges = getAnimationPathEdges();
-      const nodesSeq = [pathEdges[0].from, ...pathEdges.map(e => e.to)];
-      let idx = nodesSeq.indexOf(state.selectedId);
-      if (idx < 0) idx = 0;
-      else idx = Math.max(0, Math.min(nodesSeq.length - 1, idx + dir));
-      const targetId = nodesSeq[idx];
-      state.selectedId = targetId;
-      const node = getNode(targetId);
-      setOrbAt(node.cx, node.cy, true);
-      document.getElementById('animStepIndicator').textContent = `Step ${idx + 1}/${nodesSeq.length}: ${node.code}`;
-      render();
-      setOrbAt(node.cx, node.cy, true);
-    }
-
-    // --- EXPORT CLEAN SVG ---
-    function exportSVG() {
-      const svgEl = document.getElementById('flowSvg');
-      const clone = svgEl.cloneNode(true);
-      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-      // Resolve CSS variables to concrete computed values so exported SVG works cleanly in PowerPoint/Word!
-      const cs = getComputedStyle(document.documentElement);
-      const vars = ['--background', '--card', '--content', '--border', '--card-border', '--foreground', '--muted-foreground', '--primary', '--primary-foreground', '--success', '--warning', '--error', '--chart-1', '--chart-2', '--chart-3', '--chart-4'];
-      let xml = new XMLSerializer().serializeToString(clone);
-      vars.forEach(v => {
-        const val = cs.getPropertyValue(v).trim() || '#0f172a';
-        xml = xml.split(`var(${v})`).join(val);
+    function updatePulseClass() {
+      NODES.forEach(n => {
+        const el = document.getElementById('node_' + n.id);
+        if (el) el.classList.toggle('node-pulse', n.id === state.pulseNodeId);
       });
-      const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'Prosedur_Bagan_Alir_PQR_Minico3.svg';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    // --- RENDERING ---
-    function render() {
-      const m = computeMetrics();
-
-      // KPI Strip
-      document.getElementById('kpiTotal').textContent = `${m.total} HK`;
-      document.getElementById('kpiSplit').textContent = `Lamp ${m.lampTotal} + Bab ${m.babTotal}`;
-      const diffEl = document.getElementById('kpiDiff');
-      const pctEl = document.getElementById('kpiPct');
-      if (m.diff > 0) {
-        diffEl.textContent = `-${m.diff} HK`;
-        diffEl.className = 'text-xl font-bold tabular-nums text-[var(--success)]';
-        pctEl.textContent = `(Hemat ${m.pct}%)`;
-        pctEl.className = 'text-xs font-semibold text-[var(--success)]';
-      } else if (m.diff === 0) {
-        diffEl.textContent = '0 HK';
-        diffEl.className = 'text-xl font-bold tabular-nums text-[var(--error)]';
-        pctEl.textContent = '(Kondisi Lama)';
-        pctEl.className = 'text-xs font-semibold text-[var(--error)]';
-      } else {
-        diffEl.textContent = `+${Math.abs(m.diff)} HK`;
-        diffEl.className = 'text-xl font-bold tabular-nums text-[var(--error)]';
-        pctEl.textContent = '(Lebih lama)';
-        pctEl.className = 'text-xs font-semibold text-[var(--error)]';
-      }
-
-      document.getElementById('kpiBranchLabel').textContent = m.activeBranches.length
-        ? m.activeBranches.join(' • ')
-        : 'Jalur Bersih Paralel (0 Waste)';
-
-      document.getElementById('kpiAssistedBabs').textContent = state.decisions.extremeBatch && state.decisions.loadBalActive
-        ? 'Load Balancing: Bab 4.3, 4.4, 4.10'
-        : (state.decisions.minitabBusy ? 'Paralel L13: Bab 4.10 + Eksternal 4.11–4.16' : 'Paralel: Bab 3, 4.1–4.2, 4.5–4.17');
-
-      const stEl = document.getElementById('kpiStatus');
-      if (m.total <= 24) {
-        stEl.className = 'mt-1 text-xs font-bold px-2 py-0.5 rounded border tint-success w-fit';
-        stEl.textContent = 'TERCAPAI (≤ 24 HK) • AMAN CPOB';
-      } else if (m.total <= 28) {
-        stEl.className = 'mt-1 text-xs font-bold px-2 py-0.5 rounded border tint-warning w-fit';
-        stEl.textContent = `MEPET (${m.total} HK • +${m.total - 24} HK)`;
-      } else {
-        stEl.className = 'mt-1 text-xs font-bold px-2 py-0.5 rounded border tint-error w-fit';
-        stEl.textContent = `MELEBIHI (${m.total} HK • +${m.total - 24} HK)`;
-      }
-
-      // Drag mode button
-      const btnDrag = document.getElementById('btnDragMode');
-      btnDrag.textContent = state.dragMode ? '✋ Mode Geser Kotak: ON' : '✋ Mode Geser Kotak: OFF';
-      btnDrag.className = `btn-pill text-xs font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer ${state.dragMode ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)] bg-[var(--content)]'}`;
-
-      // Quick Decision Chips
-      document.getElementById('decisionQuickBar').innerHTML = DECISION_CHIPS.map(c => {
-        const val = !!state.decisions[c.key];
-        let cls = val ? 'tint-success' : 'tint-error';
-        if (c.invertWarn) cls = val ? 'tint-warning' : 'bg-[var(--content)] border-[var(--border)] text-[var(--muted-foreground)]';
-        if (c.invertInfo) cls = val ? 'tint-chart2' : 'bg-[var(--content)] border-[var(--border)] text-[var(--muted-foreground)]';
-        return `
-          <button onclick="toggleDecision('${c.key}')" class="btn-pill text-xs font-semibold px-2.5 py-1 rounded-md border cursor-pointer ${cls}">
-            ${c.label}: <strong>${val ? c.yesTxt : c.noTxt}</strong>
-          </button>
-        `;
-      }).join('');
-
-      applyZoom();
-      renderSvg();
-      renderInspector();
-      renderAssistMatrix();
-    }
-
-    function ptsToPath(pts) {
+    function ptsToD(pts) {
       return pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
     }
 
-    function wrapLines(str, maxChars) {
-      const words = str.split(' ');
-      const lines = [];
-      let cur = '';
-      for (const w of words) {
-        if ((cur + ' ' + w).trim().length <= maxChars) {
-          cur = (cur + ' ' + w).trim();
-        } else {
-          if (cur) lines.push(cur);
-          cur = w;
-        }
-      }
-      if (cur) lines.push(cur);
-      return lines.slice(0, 2);
+    function renderMiniCtrl() {
+      document.getElementById('layerMiniCtrl').innerHTML = `
+        <g class="clickable-pill" onclick="togglePlay()">
+          <rect x="1212" y="678" width="54" height="28" rx="14" fill="var(--card, #f8fafc)" stroke="var(--border, #cbd5e1)" stroke-width="1.2" />
+          <text x="1239" y="696" font-size="12" font-weight="700" fill="var(--muted-foreground, #64748b)" text-anchor="middle">${state.playing ? '⏸' : '▶'}</text>
+        </g>
+      `;
     }
 
-    function renderSvg() {
-      const m = computeMetrics();
-      const nodes = getAllNodes();
+    function render() {
+      const s = computeSchedule();
       const edges = buildEdges();
+      const presetObj = PRESETS[state.preset];
+      const badgeColor = s.total <= 24 ? 'var(--success, #059669)' : (s.total <= 28 ? 'var(--warning, #d97706)' : 'var(--error, #dc2626)');
+      const badgeBg = s.total <= 24
+        ? 'color-mix(in srgb, var(--success, #059669) 13%, var(--card, #ffffff))'
+        : (s.total <= 28
+          ? 'color-mix(in srgb, var(--warning, #d97706) 15%, var(--card, #ffffff))'
+          : 'color-mix(in srgb, var(--error, #dc2626) 13%, var(--card, #ffffff))');
+      const deltaTxt = s.diff > 0 ? `Hemat -${s.diff} HK (${s.pct}%)` : (s.diff === 0 ? 'Baseline 35 HK' : `+${Math.abs(s.diff)} HK`);
+      const modeTxt = state.customDur ? 'Durasi Kustom ↻' : `${presetObj.tag} ↻`;
 
-      // Swimlane background headers (subtle guides)
-      const lanes = [
-        { x: 26,  w: 280, title: 'JALUR 1 — DATA CEPAT & REGISTER QA', sub: 'Oracle, Master BPR & Log QA (Non-Minitab)' },
-        { x: 326, w: 634, title: 'JALUR 2 — INTI DATA BERAT, KEPUTUSAN & BANTUAN', sub: 'Pre-Check PPI, Load Balancing, SMED Excel/Minitab & L13 Paralel' },
-        { x: 980, w: 392, title: 'JALUR 3 — DATA EKSTERNAL PARALEL', sub: 'Fast-Tracking Request H1 + Reminder H-7' }
-      ];
-      document.getElementById('layerSwimlanes').innerHTML = lanes.map(l => `
-        <rect x="${l.x}" y="106" width="${l.w}" height="796" rx="12" fill="var(--card)" fill-opacity="0.45" stroke="var(--card-border)" stroke-dasharray="4 4" />
-        <text x="${l.x + 12}" y="124" font-size="12" font-weight="700" fill="var(--muted-foreground)">${l.title}</text>
-      `).join('');
+      // 1. Minimal Integrated Slide Header (Zero toolbars!)
+      document.getElementById('layerHeader').innerHTML = `
+        <rect x="0" y="0" width="1280" height="68" fill="var(--card, #f8fafc)" />
+        <line x1="0" y1="68" x2="1280" y2="68" stroke="var(--card-border, #e2e8f0)" stroke-width="1.5" />
+        <text x="26" y="31" font-size="18.5" font-weight="800" fill="var(--foreground, #0f172a)">${s.pw.title}</text>
+        <text x="26" y="53" font-size="12.5" fill="var(--muted-foreground, #64748b)">Klik kotak untuk memilih strategi alur • Klik − / + pada kotak untuk ubah HK • Klik kotak kanan untuk ganti skenario</text>
 
-      // Render Edges
-      const toneColor = { primary: 'var(--primary)', success: 'var(--success)', warning: 'var(--warning)', error: 'var(--error)' };
-      const toneMarker = { primary: 'url(#arrActive)', success: 'url(#arrSuccess)', warning: 'url(#arrWarn)', error: 'url(#arrError)' };
+        <g class="clickable-pill" onclick="cyclePreset()">
+          <rect x="942" y="10" width="314" height="48" rx="11" fill="${badgeBg}" stroke="${badgeColor}" stroke-width="1.8" />
+          <text x="960" y="39" font-size="23" font-weight="800" fill="${badgeColor}">${s.total} HK</text>
+          <text x="1048" y="29" font-size="12.5" font-weight="700" fill="var(--foreground, #0f172a)">${modeTxt}</text>
+          <text x="1048" y="48" font-size="12" font-weight="600" fill="${badgeColor}">${s.lamp} Lamp + ${s.bab} Bab • ${deltaTxt}</text>
+        </g>
+      `;
+
+      // 2. Clean Phase Zones
+      document.getElementById('layerZones').innerHTML = `
+        <rect x="408" y="106" width="308" height="584" rx="14" fill="var(--card, #f8fafc)" fill-opacity="0.65" stroke="var(--card-border, #e2e8f0)" stroke-dasharray="5 5" />
+        <text x="424" y="126" font-size="12" font-weight="700" fill="var(--muted-foreground, #64748b)" text-anchor="start">TAHAP LAMPIRAN (PILIH URUTAN)</text>
+
+        <rect x="754" y="182" width="256" height="414" rx="14" fill="var(--card, #f8fafc)" fill-opacity="0.65" stroke="var(--card-border, #e2e8f0)" stroke-dasharray="5 5" />
+        <text x="768" y="204" font-size="12" font-weight="700" fill="var(--muted-foreground, #64748b)" text-anchor="start">EKSTERNAL &amp; PENULISAN</text>
+
+        <rect x="1032" y="182" width="242" height="414" rx="14" fill="var(--card, #f8fafc)" fill-opacity="0.65" stroke="var(--card-border, #e2e8f0)" stroke-dasharray="5 5" />
+        <text x="1046" y="204" font-size="12" font-weight="700" fill="var(--muted-foreground, #64748b)" text-anchor="start">FINALISASI &amp; APPROVAL</text>
+      `;
+
+      // 3. Edges
+      const toneC = {
+        primary: 'var(--primary, #2563eb)',
+        success: 'var(--success, #059669)',
+        warning: 'var(--warning, #d97706)'
+      };
+      const toneM = {
+        primary: 'url(#arrPrimary)',
+        success: 'url(#arrSuccess)',
+        warning: 'url(#arrWarning)'
+      };
 
       document.getElementById('layerEdges').innerHTML = edges.map(e => {
-        const dStr = ptsToPath(e.pts);
-        const col = e.active ? (toneColor[e.tone] || 'var(--primary)') : 'var(--muted-foreground)';
-        const mk = e.active ? (toneMarker[e.tone] || 'url(#arrActive)') : 'url(#arrMuted)';
+        const dStr = ptsToD(e.pts);
+        const col = e.active ? (toneC[e.tone] || toneC.primary) : 'var(--muted-foreground, #64748b)';
+        const mk = e.active ? (toneM[e.tone] || toneM.primary) : 'url(#arrMuted)';
         const cls = e.active ? 'edge-active' : 'edge-inactive';
-        const sw = e.active ? 2.6 : 1.5;
-
-        let lblSvg = '';
+        let lbl = '';
         if (e.label && e.lpos) {
-          const lw = Math.max(54, e.label.length * 7.2 + 16);
-          lblSvg = `
-            <rect x="${e.lpos[0] - lw / 2}" y="${e.lpos[1] - 11}" width="${lw}" height="20" rx="10"
-              fill="var(--card)" stroke="${e.active ? col : 'var(--border)'}" stroke-width="1" opacity="${e.active ? 0.96 : 0.65}" />
-            <text x="${e.lpos[0]}" y="${e.lpos[1] + 3}" font-size="12" font-weight="${e.active ? '700' : '500'}"
-              fill="${e.active ? col : 'var(--muted-foreground)'}" text-anchor="middle">${e.label}</text>
+          const w = Math.max(46, e.label.length * 6.8 + 14);
+          lbl = `
+            <rect x="${e.lpos[0] - w / 2}" y="${e.lpos[1] - 11}" width="${w}" height="22" rx="11" fill="var(--content, #ffffff)" stroke="${e.active ? col : 'var(--border, #cbd5e1)'}" stroke-width="1.2" opacity="${e.active ? 0.98 : 0.55}" />
+            <text x="${e.lpos[0]}" y="${e.lpos[1] + 4}" font-size="12" font-weight="${e.active ? '700' : '500'}" fill="${e.active ? col : 'var(--muted-foreground, #64748b)'}" text-anchor="middle">${e.label}</text>
           `;
         }
         return `
           <g>
-            ${e.active ? `<path d="${dStr}" fill="none" stroke="${col}" stroke-width="6" opacity="0.11" stroke-linejoin="round" />` : ''}
-            <path d="${dStr}" fill="none" stroke="${col}" stroke-width="${sw}" class="${cls}" stroke-linejoin="round" marker-end="${mk}" />
-            ${lblSvg}
+            ${e.active ? `<path d="${dStr}" fill="none" stroke="${col}" stroke-width="8" opacity="0.12" stroke-linejoin="round" />` : ''}
+            <path d="${dStr}" fill="none" stroke="${col}" stroke-width="${e.active ? 3 : 1.5}" class="${cls}" stroke-linejoin="round" marker-end="${mk}" />
+            ${lbl}
           </g>
         `;
       }).join('');
 
-      // Render Nodes
-      document.getElementById('layerNodes').innerHTML = nodes.map(node => {
-        const isSel = node.id === state.selectedId;
-        const isAct = m.activeNodes.has(node.id);
-        const dimCls = isAct ? '' : 'dimmed';
-        const dragCls = state.dragMode ? 'drag-mode' : '';
+      // 4. Interactive Nodes with Inline - / + Steppers!
+      document.getElementById('layerNodes').innerHTML = NODES.map(node => {
+        const info = s.meta[node.id];
+        const isFirst = info && info.step === 1;
+        const isStabEnd = node.id === 'L13_STAB' && s.pw.muterAkhir;
+        const isDim = (node.id === 'MUTER_TTD' && !s.pw.muterAkhir) || (node.id === 'BANTUAN' && !state.bantuanOn);
+        const isPulsing = node.id === state.pulseNodeId;
         const x = node.cx - node.w / 2;
         const y = node.cy - node.h / 2;
-
-        const strokeSel = isSel ? 'var(--primary)' : '';
-        let bodySvg = '';
+        let inner = '';
 
         if (node.shape === 'pill') {
-          const fill = node.id === 'FINISH' ? 'var(--success)' : 'var(--primary)';
-          const textCol = 'var(--primary-foreground)';
-          const dynTitle = node.id === 'FINISH' ? `Selesai — Draft PQR Siap Review (H${m.total})` : node.title;
-          bodySvg = `
-            <rect x="${x}" y="${y}" width="${node.w}" height="${node.h}" rx="${node.h / 2}" fill="${fill}"
-              stroke="${isSel ? 'var(--foreground)' : fill}" stroke-width="${isSel ? 3 : 1.5}" />
-            <text x="${node.cx}" y="${node.cy - 2}" font-size="13" font-weight="700" fill="${textCol}" text-anchor="middle">${dynTitle}</text>
-            <text x="${node.cx}" y="${node.cy + 15}" font-size="12" fill="${textCol}" opacity="0.9" text-anchor="middle">${node.sub}</text>
+          const isFinish = node.id === 'FINISH';
+          const fill = isFinish ? 'var(--success, #059669)' : 'var(--primary, #2563eb)';
+          const sub1 = isFinish ? `Total H1–H${s.total} (${s.total} HK)` : presetObj.startSub;
+          const sub2 = isFinish ? 'Tgl 1 → Tgl 1 • Klik ↻' : 'Klik ↻ Skenario';
+          inner = `
+            <rect x="${x}" y="${y}" width="${node.w}" height="${node.h}" rx="${Math.min(34, node.h / 2)}" fill="${fill}" stroke="${fill}" stroke-width="2" />
+            <text x="${node.cx}" y="${node.cy - 12}" font-size="15" font-weight="800" fill="var(--primary-foreground, #ffffff)" text-anchor="middle">${node.title}</text>
+            <text x="${node.cx}" y="${node.cy + 8}" font-size="12.5" font-weight="700" fill="var(--primary-foreground, #ffffff)" opacity="0.96" text-anchor="middle">${sub1}</text>
+            <text x="${node.cx}" y="${node.cy + 27}" font-size="12" fill="var(--primary-foreground, #ffffff)" opacity="0.82" text-anchor="middle">${sub2}</text>
           `;
         } else if (node.shape === 'diamond') {
           const pts = `${node.cx},${y} ${x + node.w},${node.cy} ${node.cx},${y + node.h} ${x},${node.cy}`;
-          const lines = wrapLines(node.title, 18);
-          const decVal = state.decisions[node.decisionKey];
-          const badgeTxt = node.decisionKey === 'extremeBatch'
-            ? (decVal ? 'YA: 1.000' : 'NORMAL')
-            : (node.decisionKey === 'minitabBusy' ? (decVal ? 'PADAT' : 'KOSONG') : (decVal ? 'YA / OK' : 'TIDAK'));
-          bodySvg = `
-            <polygon points="${pts}"
-              fill="color-mix(in srgb, var(--warning) 24%, var(--card))"
-              stroke="${isSel ? 'var(--primary)' : 'var(--warning)'}" stroke-width="${isSel ? 3 : 2}" />
-            ${lines.map((ln, i) => `<text x="${node.cx}" y="${node.cy - (lines.length === 2 ? 8 : 0) + i * 15}" font-size="12" font-weight="700" fill="var(--foreground)" text-anchor="middle">${ln}</text>`).join('')}
-            <text x="${node.cx}" y="${node.cy + 25}" font-size="12" font-weight="700" fill="var(--warning)" text-anchor="middle">[${badgeTxt}]</text>
+          const tag = state.pathway === 'tio_muter'
+            ? 'OPSI A: AKHIR'
+            : (state.pathway === 'naira_stab' ? 'OPSI B: AWAL' : 'PILIH STRATEGI');
+          inner = `
+            <polygon points="${pts}" fill="color-mix(in srgb, var(--warning, #d97706) 20%, var(--content, #ffffff))" stroke="var(--warning, #d97706)" stroke-width="2.5" />
+            <text x="${node.cx}" y="${node.cy - 4}" font-size="13.5" font-weight="800" fill="var(--foreground, #0f172a)" text-anchor="middle">${node.title}</text>
+            <text x="${node.cx}" y="${node.cy + 16}" font-size="12" font-weight="800" fill="var(--warning, #d97706)" text-anchor="middle">[${tag}]</text>
           `;
         } else {
-          // Process / Assist / Gate / Loop rectangle
-          let bgFill = 'var(--card)';
-          let borderCol = 'var(--border)';
-          let chipFill = 'color-mix(in srgb, var(--primary) 14%, var(--card))';
-          let chipText = 'var(--primary)';
+          const isAssist = node.cat === 'assist';
+          const bg = isAssist
+            ? 'color-mix(in srgb, var(--success, #059669) 12%, var(--content, #ffffff))'
+            : (isStabEnd
+              ? 'color-mix(in srgb, var(--warning, #d97706) 10%, var(--content, #ffffff))'
+              : (isFirst ? 'color-mix(in srgb, var(--primary, #2563eb) 7%, var(--content, #ffffff))' : 'var(--content, #ffffff)'));
+          const brd = isStabEnd
+            ? 'var(--warning, #d97706)'
+            : (isFirst ? 'var(--primary, #2563eb)' : (isAssist ? 'var(--success, #059669)' : 'var(--border, #cbd5e1)'));
+          const chipBg = isAssist
+            ? 'color-mix(in srgb, var(--success, #059669) 18%, var(--content, #ffffff))'
+            : (isStabEnd
+              ? 'color-mix(in srgb, var(--warning, #d97706) 20%, var(--content, #ffffff))'
+              : (isFirst ? 'var(--primary, #2563eb)' : 'color-mix(in srgb, var(--primary, #2563eb) 14%, var(--content, #ffffff))'));
+          const chipTxt = isAssist
+            ? 'var(--success, #059669)'
+            : (isStabEnd ? 'var(--warning, #d97706)' : (isFirst ? 'var(--primary-foreground, #ffffff)' : 'var(--primary, #2563eb)'));
 
-          if (node.category === 'gate') {
-            bgFill = 'color-mix(in srgb, var(--primary) 13%, var(--card))';
-            borderCol = 'var(--primary)';
-          } else if (node.category === 'assist') {
-            bgFill = 'color-mix(in srgb, var(--success) 13%, var(--card))';
-            borderCol = 'var(--success)';
-            chipFill = 'color-mix(in srgb, var(--success) 18%, var(--card))';
-            chipText = 'var(--success)';
-          } else if (node.category === 'loop') {
-            bgFill = 'color-mix(in srgb, var(--error) 10%, var(--card))';
-            borderCol = 'var(--error)';
-            chipFill = 'color-mix(in srgb, var(--error) 16%, var(--card))';
-            chipText = 'var(--error)';
-          } else if (node.id === 'L13_STAB') {
-            bgFill = 'color-mix(in srgb, var(--chart-2) 11%, var(--card))';
-            borderCol = 'var(--chart-2)';
-            chipFill = 'color-mix(in srgb, var(--chart-2) 18%, var(--card))';
-            chipText = 'var(--chart-2)';
+          let leftBadge = node.code || '';
+          if (info) {
+            if (info.muter) {
+              leftBadge = `#${info.step} • PARALEL`;
+            } else {
+              leftBadge = `#${info.step} • H${info.startH}${info.endH > info.startH ? '–H' + info.endH : ''}`;
+            }
+          }
+          const lw = Math.min(node.w - 110, Math.max(66, leftBadge.length * 7.5 + 14));
+
+          let rightCtrl = '';
+          if (node.editable) {
+            const hk = state.days[node.id] || 1;
+            const rx = x + node.w - 94;
+            const ry = y + 9;
+            rightCtrl = `
+              <g>
+                <rect x="${rx}" y="${ry}" width="84" height="24" rx="6" fill="var(--card, #f8fafc)" stroke="var(--border, #cbd5e1)" stroke-width="1.2" />
+                <g class="step-btn" onclick="event.stopPropagation(); adjustDays('${node.id}', -1)">
+                  <rect x="${rx + 1}" y="${ry + 1}" width="22" height="22" rx="5" fill="var(--content, #ffffff)" />
+                  <text x="${rx + 12}" y="${ry + 16}" font-size="14" font-weight="800" fill="${hk <= 1 ? 'var(--muted-foreground, #94a3b8)' : 'var(--foreground, #0f172a)'}" text-anchor="middle">−</text>
+                </g>
+                <text x="${rx + 42}" y="${ry + 16}" font-size="12" font-weight="800" fill="var(--foreground, #0f172a)" text-anchor="middle">${hk} HK</text>
+                <g class="step-btn" onclick="event.stopPropagation(); adjustDays('${node.id}', 1)">
+                  <rect x="${rx + 61}" y="${ry + 1}" width="22" height="22" rx="5" fill="var(--content, #ffffff)" />
+                  <text x="${rx + 72}" y="${ry + 16}" font-size="14" font-weight="800" fill="var(--primary, #2563eb)" text-anchor="middle">+</text>
+                </g>
+              </g>
+            `;
+          } else if (node.id === 'BANTUAN') {
+            const lbl = state.bantuanOn ? 'AKTIF' : 'OFF';
+            rightCtrl = `
+              <rect x="${x + node.w - 58}" y="${y + 9}" width="48" height="24" rx="6" fill="${state.bantuanOn ? 'var(--success, #059669)' : 'var(--card, #f1f5f9)'}" />
+              <text x="${x + node.w - 34}" y="${y + 25}" font-size="12" font-weight="800" fill="${state.bantuanOn ? 'var(--primary-foreground, #ffffff)' : 'var(--muted-foreground, #64748b)'}" text-anchor="middle">${lbl}</text>
+            `;
+          } else if (node.id === 'MUTER_TTD') {
+            const lbl = s.pw.muterAkhir ? `Mulai H${info.startH}` : 'Pilih Opsi A';
+            const rw = Math.max(76, lbl.length * 6.9 + 12);
+            rightCtrl = `
+              <rect x="${x + node.w - rw - 10}" y="${y + 9}" width="${rw}" height="24" rx="6" fill="var(--card, #f8fafc)" stroke="var(--card-border, #e2e8f0)" />
+              <text x="${x + node.w - rw / 2 - 10}" y="${y + 25}" font-size="12" font-weight="700" fill="var(--success, #059669)" text-anchor="middle">${lbl}</text>
+            `;
           }
 
-          const finalStroke = isSel ? 'var(--primary)' : borderCol;
-          const sw = isSel ? 3 : 1.6;
-          const titleDisplay = node.id === 'GATE3_LOCK'
-            ? `20 Lampiran (Bab 7) Final — H${m.lampTotal}`
-            : node.title;
-          const daysBadge = node.days > 0 ? `${node.days} HK` : '';
+          const dynamicSub = node.id === 'L13_STAB'
+            ? (isStabEnd ? 'Selesai di akhir → final TTD QC' : 'Opsi B: Prioritas awal (parsial)')
+            : node.sub;
 
-          bodySvg = `
-            <rect x="${x}" y="${y}" width="${node.w}" height="${node.h}" rx="9"
-              fill="${bgFill}" stroke="${finalStroke}" stroke-width="${sw}" />
-            <rect x="${x + 8}" y="${y + 7}" width="${Math.min(node.w - 64, node.code.length * 7.4 + 14)}" height="19" rx="5" fill="${chipFill}" />
-            <text x="${x + 15}" y="${y + 20}" font-size="12" font-weight="700" fill="${chipText}">${node.code}</text>
-            ${daysBadge ? `
-              <rect x="${x + node.w - 50}" y="${y + 7}" width="42" height="19" rx="5" fill="var(--content)" stroke="var(--card-border)" />
-              <text x="${x + node.w - 29}" y="${y + 20}" font-size="12" font-weight="700" fill="var(--foreground)" text-anchor="middle">${daysBadge}</text>
-            ` : ''}
-            <text x="${x + 10}" y="${y + 42}" font-size="12" font-weight="700" fill="var(--foreground)">${titleDisplay.length > 34 ? titleDisplay.slice(0, 33) + '…' : titleDisplay}</text>
-            <text x="${x + 10}" y="${y + 58}" font-size="12" fill="var(--muted-foreground)">${node.sub.length > 36 ? node.sub.slice(0, 35) + '…' : node.sub}</text>
+          inner = `
+            <rect x="${x}" y="${y}" width="${node.w}" height="${node.h}" rx="12" fill="${bg}" stroke="${brd}" stroke-width="${isFirst || isStabEnd ? 2.8 : 1.8}" />
+            <rect x="${x + 10}" y="${y + 9}" width="${lw}" height="24" rx="6" fill="${chipBg}" />
+            <text x="${x + 17}" y="${y + 25}" font-size="12" font-weight="800" fill="${chipTxt}">${leftBadge}</text>
+            ${rightCtrl}
+            <text x="${x + 12}" y="${y + 58}" font-size="14" font-weight="800" fill="var(--foreground, #0f172a)">${node.title}</text>
+            <text x="${x + 12}" y="${y + 80}" font-size="12" fill="var(--muted-foreground, #64748b)">${dynamicSub}</text>
           `;
         }
 
-        return `
-          <g class="flow-node ${dimCls} ${dragCls}" data-node-id="${node.id}"
-            onpointerdown="onNodePointerDown(event, '${node.id}')"
-            onclick="selectNode('${node.id}', true)">
-            ${bodySvg}
-          </g>
-        `;
+        return `<g id="node_${node.id}" class="flow-node ${isDim ? 'dimmed' : ''} ${isPulsing ? 'node-pulse' : ''}" onclick="onNodeClick('${node.id}')">${inner}</g>`;
       }).join('');
+
+      renderMiniCtrl();
     }
 
-    function renderSvgSelectionOnly() {
-      renderSvg();
-    }
-
-    function renderInspector() {
-      const card = document.getElementById('nodeDetailCard');
-      const node = getNode(state.selectedId) || getNode('START');
-      const d = state.decisions;
-
-      let decisionBlock = '';
-      if (node.decisionKey) {
-        const val = d[node.decisionKey];
-        decisionBlock = `
-          <div class="p-3 rounded-lg border tint-warning space-y-2">
-            <div class="text-xs font-bold">◆ Titik Keputusan Interaktif — Klik untuk Ubah Jalur:</div>
-            <button onclick="toggleDecision('${node.decisionKey}')" class="w-full btn-pill text-xs font-bold py-2 px-3 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
-              Status Saat Ini: ${val ? 'YA / AKTIF' : 'TIDAK / ALTERNATIF'} → Klik untuk Tukar Cabang
-            </button>
-          </div>
-        `;
-      }
-
-      // Special Load Balancing switch inside LOAD_BAL or D_BATCH
-      let subSwitchBlock = '';
-      if (node.id === 'LOAD_BAL' || node.id === 'D_BATCH') {
-        subSwitchBlock = `
-          <div class="p-3 rounded-lg border ${d.loadBalActive ? 'tint-success' : 'tint-error'} space-y-2">
-            <div class="text-xs font-bold">Simulasi 1.000 Batch (Senior 3):</div>
-            <p class="text-xs text-[var(--foreground)] leading-relaxed">
-              ${d.loadBalActive
-                ? '<strong>Load Balancing AKTIF:</strong> Rekan Tier 1 (produk 25 batch, surplus +10 HK) membantu cleaning Excel L6, L7, L8 & L13 → <strong>hemat -9 HK (masuk 24 HK)!</strong>'
-                : '<strong>1 PIC Sendirian:</strong> Tanpa bantuan rekan, produk 1.000 batch memakan <strong>+9 HK tambahan (33 HK / ~1,5 bulan)</strong>.'}
-            </p>
-            <button onclick="toggleSubFlag('loadBalActive')" class="btn-pill text-xs font-bold px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
-              ${d.loadBalActive ? 'Bandingkan: 1 PIC Sendirian (+9 HK)' : 'Aktifkan Bantuan Rekan Tier 1 (-9 HK)'}
-            </button>
-          </div>
-        `;
-      }
-
-      if (node.id === 'MINITAB_RUN' || node.id === 'D_MINITAB') {
-        subSwitchBlock = `
-          <div class="p-3 rounded-lg border ${d.minitabParallel ? 'tint-success' : 'tint-error'} space-y-2">
-            <div class="text-xs font-bold">Mode Penanganan Minitab:</div>
-            <p class="text-xs text-[var(--foreground)]">
-              ${d.minitabParallel
-                ? '<strong>SMED + Paralel L13 AKTIF:</strong> Data dirapikan di Excel offline dulu & saat Minitab padat belok ke L13 Stabilita (0 HK waktu tunggu).'
-                : '<strong>Cara Lama (Antri Minitab):</strong> Input langsung di Minitab tanpa jadwal → menimbulkan +2 HK waktu tunggu.'}
-            </p>
-            <button onclick="toggleSubFlag('minitabParallel')" class="btn-pill text-xs font-bold px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
-              ${d.minitabParallel ? 'Coba Mode Antri Cara Lama (+2 HK)' : 'Aktifkan SMED + Paralel L13 (-2 HK)'}
-            </button>
-          </div>
-        `;
-      }
-
-      const editDaysHtml = node.editableDays ? `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
-          <div>
-            <div class="text-xs text-[var(--muted-foreground)]">Durasi Node Ini (Otak-Atik)</div>
-            <div class="text-base font-bold tabular-nums text-[var(--primary)]">${node.days} HK <span class="text-xs font-normal text-[var(--muted-foreground)]">(±${node.days * 4} jam)</span></div>
-          </div>
-          <div class="flex items-center gap-1.5 no-print">
-            <button onclick="adjustNodeDays('${node.id}', -1)" ${node.days <= 1 ? 'disabled' : ''} class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--card)] font-bold text-sm disabled:opacity-30 cursor-pointer">−</button>
-            <button onclick="adjustNodeDays('${node.id}', 1)" class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--card)] font-bold text-sm cursor-pointer">+</button>
-          </div>
-        </div>
-      ` : '';
-
-      card.innerHTML = `
-        <div class="space-y-1.5 pb-2.5 border-b border-[var(--card-border)]">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold px-2 py-0.5 rounded border tint-primary">${node.code}</span>
-            <span class="text-xs text-[var(--muted-foreground)]">${node.role}</span>
-          </div>
-          <input type="text" value="${node.title.replace(/"/g, '&quot;')}" oninput="updateNodeTitle('${node.id}', this.value)"
-            class="w-full text-sm font-bold bg-transparent border-b border-transparent hover:border-[var(--border)] focus:border-[var(--primary)] focus:outline-none py-0.5 text-[var(--foreground)]" />
-          <div class="text-xs text-[var(--muted-foreground)]">${node.sub}</div>
-        </div>
-
-        ${decisionBlock}
-        ${subSwitchBlock}
-        ${editDaysHtml}
-
-        <!-- BAB PQR YANG DIBANTU / TERDAMPAK -->
-        <div class="space-y-1.5">
-          <div class="text-xs font-bold text-[var(--muted-foreground)]">Bab PQR yang Terisi / Dibantu di Tahap Ini:</div>
-          <div class="flex flex-wrap gap-1.5">
-            ${node.babs.map(b => `<span class="text-xs font-semibold px-2 py-1 rounded-md border tint-primary">${b}</span>`).join('')}
-          </div>
-        </div>
-
-        <!-- PROSEDUR / LANGKAH KERJA -->
-        <div class="space-y-1.5">
-          <div class="text-xs font-bold text-[var(--muted-foreground)]">Prosedur Pengerjaan (SOP):</div>
-          <ol class="space-y-1.5 text-xs list-decimal list-inside leading-relaxed">
-            ${node.steps.map(s => `<li class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">${s}</li>`).join('')}
-          </ol>
-        </div>
-
-        <!-- EDITABLE JUSTIFIKASI -->
-        <div class="space-y-1">
-          <div class="text-xs font-bold text-[var(--muted-foreground)]">Justifikasi (Bisa Kamu Edit Langsung):</div>
-          <textarea rows="3" oninput="updateNodeNote('${node.id}', this.value)"
-            class="w-full text-xs leading-relaxed p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">${node.justifikasi}</textarea>
-        </div>
-      `;
-    }
-
-    function renderAssistMatrix() {
-      const rows = [
-        { nodeId: 'LOAD_BAL', badge: 'Load Balancing', bab: 'Bab 4.3 (L6–L7), Bab 4.4 (L8), Bab 4.10 (L13)', detail: 'Rekan Tier 1 (25 batch) bantu cleaning Excel & stabilita untuk produk 1.000 batch (-9 HK)' },
-        { nodeId: 'L13_STAB', badge: 'Paralel Non-Minitab', bab: 'Bab 4.10 (Stabilita 0–36 Bln)', detail: 'Murni Excel → dikerjakan duluan saat akun Minitab dipakai line lain (0 HK tunggu)' },
-        { nodeId: 'REQ_H1',   badge: 'Fast-Track H1', bab: 'Bab 4.11, 4.12, 4.13, 4.16 (L14–16, L19)', detail: 'Request dikirim H1 + Reminder H-7; rekan Shift 1 bantu follow-up jam kantor (-3 HK)' },
-        { nodeId: 'PRECHECK', badge: 'Poka-Yoke PPI', bab: 'Bab 4.3 & 4.4 (L6–L8)', detail: 'Pre-check kelengkapan batch/PPI di awal mencegah bongkar printout fisik (-2 HK)' },
-        { nodeId: 'L9_12',    badge: 'Utuh CPOB', bab: 'Bab 4.5–4.9 (OOS, Deviasi, CC, Kual.)', detail: 'Tetap dipegang PIC Utama & TIDAK dipangkas (2 HK utuh) demi keamanan inspeksi BPOM' }
-      ];
-      document.getElementById('assistMatrix').innerHTML = rows.map(r => {
-        const isSel = state.selectedId === r.nodeId;
-        return `
-          <button onclick="selectNode('${r.nodeId}', false)" class="w-full text-left p-2.5 rounded-lg border transition cursor-pointer ${isSel ? 'tint-primary' : 'bg-[var(--content)] border-[var(--card-border)] hover:border-[var(--primary)]'}">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-[var(--foreground)]">${r.bab}</span>
-              <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] shrink-0">${r.badge}</span>
-            </div>
-            <div class="text-[var(--muted-foreground)] mt-0.5 leading-snug">${r.detail}</div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    // Initial render
     render();
+    animLast = performance.now();
+    animRaf = requestAnimationFrame(tick);
   </script>
 </body>
 </html>
