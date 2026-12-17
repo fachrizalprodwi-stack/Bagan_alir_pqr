@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Slide Interaktif Bagan Alir PQR — Strategi Alur Fleksibel (16:9)</title>
+  <title>Slide Interaktif PQR — Sebelum vs Sesudah PIC &amp; Reminder (16:9)</title>
   <script defer src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -48,7 +48,9 @@
       --s-warning-chip: #fef3c7;
       --s-diamond-bg: #fef3c7;
       --s-error: #dc2626;
+      --s-error-fill: #dc2626;
       --s-error-bg: #fef2f2;
+      --s-error-chip: #fee2e2;
       --s-hover-shadow: rgba(37, 99, 235, 0.24);
       --s-pulse-shadow: rgba(37, 99, 235, 0.42);
     }
@@ -75,7 +77,9 @@
       --s-warning-chip: #451a03;
       --s-diamond-bg: #2f230a;
       --s-error: #f87171;
+      --s-error-fill: #b91c1c;
       --s-error-bg: #2f1418;
+      --s-error-chip: #450a0a;
       --s-hover-shadow: rgba(96, 165, 250, 0.34);
       --s-pulse-shadow: rgba(96, 165, 250, 0.52);
     }
@@ -121,7 +125,7 @@
     .flow-node:hover {
       filter: drop-shadow(0 6px 14px var(--s-hover-shadow));
     }
-    .flow-node.dimmed { opacity: 0.35; }
+    .flow-node.dimmed { opacity: 0.38; }
     .flow-node.dimmed:hover { opacity: 0.94; }
     .flow-node.node-pulse {
       filter: drop-shadow(0 0 12px var(--s-pulse-shadow));
@@ -146,7 +150,7 @@
 <body>
   <div id="slideShell" class="slide-shell theme-light">
     <div class="slide-frame">
-      <svg id="slideSvg" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bagan Alir PQR Strategi Alur Fleksibel 16:9">
+      <svg id="slideSvg" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Slide Interaktif Bagan Alir PQR Sebelum vs Sesudah PIC">
         <defs>
           <marker id="arrPrimary" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--s-primary)" />
@@ -156,6 +160,9 @@
           </marker>
           <marker id="arrWarning" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--s-warning)" />
+          </marker>
+          <marker id="arrError" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--s-error)" />
           </marker>
           <marker id="arrMuted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--s-muted)" opacity="0.45" />
@@ -167,221 +174,346 @@
         <g id="layerEdges"></g>
         <g id="layerNodes"></g>
         <g id="layerOrb" style="pointer-events:none;">
-          <circle id="orbRing" cx="148" cy="376" r="12" fill="var(--s-primary)" opacity="0.35" class="orb-pulse"></circle>
-          <circle id="orbDot" cx="148" cy="376" r="7" fill="var(--s-primary)" stroke="var(--s-canvas)" stroke-width="2.2"></circle>
+          <circle id="orbRing" cx="135" cy="200" r="12" fill="var(--s-primary)" opacity="0.35" class="orb-pulse"></circle>
+          <circle id="orbDot" cx="135" cy="200" r="7" fill="var(--s-primary)" stroke="var(--s-canvas)" stroke-width="2.2"></circle>
         </g>
-        <g id="layerMiniCtrl"></g>
+        <g id="layerBottomNav"></g>
       </svg>
     </div>
   </div>
 
   <script>
+    // =========================================================
+    // SLIDE 1 CONFIG: SEBELUM (TANPA PIC & TANPA REMINDER)
+    // =========================================================
+    const S1_PRESET_ORDER = ['old35', 'tio27'];
+    const S1_PRESETS = {
+      old35: { tag: 'Baseline Lama (35 HK)', sub: 'Tanpa PIC • Serial',  days: { S1_CEPAT: 4, S1_BERAT: 14, S1_STAB: 6, S1_EKST: 5, S1_BAB: 6 } },
+      tio27: { tag: 'Aktual 75 Batch (27 HK)', sub: 'Tanpa PIC • 3 Jam/Hr', days: { S1_CEPAT: 3, S1_BERAT: 9,  S1_STAB: 6, S1_EKST: 4, S1_BAB: 5 } }
+    };
+
+    const S1_NODES = [
+      { id: 'S1_START',  shape: 'pill', cx: 138,  cy: 204, w: 218, h: 86,  title: 'MULAI PQR (Tgl 1)',       sub: 'Tanpa PIC & Jadwal Fokus',        editable: false, cat: 'warn_term' },
+      { id: 'S1_ISSUE',  shape: 'list', cx: 138,  cy: 454, w: 222, h: 176, title: 'Kendala Tanpa PIC',       code: 'AKAR MASALAH',                    editable: false, cat: 'error',
+        lines: ['• PPI/EBR turun tidak menentu', '• Lengkapi PPI kurang sendirian', '• Lupa email awal → tunggu 4 HK', '• Stabilita berhenti menunggu'] },
+
+      { id: 'S1_CEPAT',  shape: 'rect', cx: 458,  cy: 186, w: 292, h: 96,  title: 'L1–5 & L9–12: Data Cepat', sub: 'Oracle, BPR, OOS & CC',           editable: true,  cat: 'work' },
+      { id: 'S1_BERAT',  shape: 'rect', cx: 458,  cy: 350, w: 292, h: 98,  title: 'L6–L8: Data Berat IPC/QC', sub: 'Terpotong PPI & entry sendirian', editable: true,  cat: 'error_work' },
+      { id: 'S1_STAB',   shape: 'rect', cx: 458,  cy: 516, w: 292, h: 96,  title: 'L13: Stabilita (0–36 Bln)', sub: 'Serial: tunggu data lengkap',     editable: true,  cat: 'warn_work' },
+
+      { id: 'S1_EKST',   shape: 'rect', cx: 814,  cy: 238, w: 274, h: 112, title: 'L14–L20: Data Eksternal',  sub: 'Email baru dikirim → tunggu 4 HK!', editable: true,  cat: 'error_work' },
+      { id: 'S1_BAB',    shape: 'rect', cx: 814,  cy: 472, w: 274, h: 106, title: 'Penulisan Bab 1–6 (Word)', sub: 'Waktu tergerus di tahap Lampiran', editable: true,  cat: 'work' },
+
+      { id: 'S1_APPR',   shape: 'rect', cx: 1136, cy: 256, w: 238, h: 104, title: 'Approval PQR (Serial)',    sub: 'Semua TTD menunggu selesai total', editable: false, cat: 'warn_work', code: 'TAHAP AKHIR' },
+      { id: 'S1_FINISH', shape: 'pill', cx: 1136, cy: 492, w: 238, h: 100, title: 'SELESAI MOLOR',            sub: 'Melewati 1 Bulan • Klik ↻',       editable: false, cat: 'error_term' }
+    ];
+
+    // =========================================================
+    // SLIDE 2 CONFIG: SESUDAH (DENGAN PIC PQR + REMINDER KONKRET)
+    // =========================================================
     const PATHWAYS = {
-      tio_muter: {
-        title: 'Opsi A — Stabilita di Akhir & Sirkulasi Approval Paralel (Sisa QC)',
-        muterAkhir: true,
-        order: ['DATA_CEPAT', 'DATA_BERAT', 'EKSTERNAL', 'BAB_WRITE', 'MUTER_TTD', 'L13_STAB']
-      },
       naira_stab: {
-        title: 'Opsi B — Prioritas Stabilita di Awal (Data Lengkap / Parsial)',
-        muterAkhir: false,
-        order: ['L13_STAB', 'DATA_BERAT', 'DATA_CEPAT', 'EKSTERNAL', 'BAB_WRITE']
+        title: 'Opsi B — Stabilita di Awal (20 Lampiran Tuntas Sebelum Bab 1–6)',
+        paralelAkhir: false,
+        order: ['L13_STAB', 'DATA_BERAT', 'DATA_CEPAT', 'EKSTERNAL', 'BAB_WRITE', 'APPROVAL']
+      },
+      tio_muter: {
+        title: 'Opsi A — Paralel Akhir: Sirkulasi Approval (TS/FUPP/CC) Barengan Stabilita',
+        paralelAkhir: true,
+        order: ['DATA_CEPAT', 'DATA_BERAT', 'EKSTERNAL', 'BAB_WRITE', 'L13_STAB', 'APPROVAL']
       },
       heavy_first: {
-        title: 'Opsi C — Prioritas Data Berat (L6–L8 IPC & QC)',
-        muterAkhir: false,
-        order: ['DATA_BERAT', 'DATA_CEPAT', 'L13_STAB', 'EKSTERNAL', 'BAB_WRITE']
+        title: 'Opsi C — Data Berat Dulu (Semua Lampiran + Stabilita Sebelum Bab 1–6)',
+        paralelAkhir: false,
+        order: ['DATA_BERAT', 'DATA_CEPAT', 'L13_STAB', 'EKSTERNAL', 'BAB_WRITE', 'APPROVAL']
       },
       fast_first: {
-        title: 'Opsi D — Prioritas Data Cepat (L1–L5 Oracle & Register)',
-        muterAkhir: false,
-        order: ['DATA_CEPAT', 'DATA_BERAT', 'L13_STAB', 'EKSTERNAL', 'BAB_WRITE']
+        title: 'Opsi D — Data Cepat Dulu (Semua Lampiran + Stabilita Sebelum Bab 1–6)',
+        paralelAkhir: false,
+        order: ['DATA_CEPAT', 'DATA_BERAT', 'L13_STAB', 'EKSTERNAL', 'BAB_WRITE', 'APPROVAL']
       }
     };
 
-    const PRESET_ORDER = ['opt24', 'full8', 'tio27', 'old35', 'naira14'];
-    const PRESETS = {
-      opt24:   { tag: 'Target Resmi: 4 Jam/Hr', startSub: 'Tgl 1 • 4 Jam/Hr',  days: { L13_STAB: 4, DATA_BERAT: 10, DATA_CEPAT: 4, EKSTERNAL: 2, BAB_WRITE: 4, MUTER_TTD: 0 }, bantuan: true },
-      full8:   { tag: 'Simulasi 8 Jam PQR',     startSub: 'Full 8 Jam PQR',    days: { L13_STAB: 3, DATA_BERAT: 6,  DATA_CEPAT: 3, EKSTERNAL: 2, BAB_WRITE: 2, MUTER_TTD: 0 }, bantuan: true },
-      tio27:   { tag: 'Aktual 75 Batch',        startSub: 'Aktual 75 Batch',   days: { L13_STAB: 6, DATA_BERAT: 9,  DATA_CEPAT: 3, EKSTERNAL: 4, BAB_WRITE: 5, MUTER_TTD: 0 }, bantuan: false },
-      old35:   { tag: 'Baseline Lama (35 HK)',  startSub: 'Baseline Lama',     days: { L13_STAB: 6, DATA_BERAT: 14, DATA_CEPAT: 4, EKSTERNAL: 5, BAB_WRITE: 6, MUTER_TTD: 0 }, bantuan: false },
-      naira14: { tag: 'Ringan 25 Batch',        startSub: 'Ringan 25 Batch',   days: { L13_STAB: 1, DATA_BERAT: 5,  DATA_CEPAT: 3, EKSTERNAL: 1, BAB_WRITE: 4, MUTER_TTD: 0 }, bantuan: false }
+    const S2_PRESET_ORDER = ['opt24', 'full8', 'naira14'];
+    const S2_PRESETS = {
+      opt24:   { tag: 'Resmi: 4 Jam/Hr (Tgl 1→1)', startSub: 'Tgl 1 • Min. 4 Jam/Hr', days: { L13_STAB: 4, DATA_BERAT: 10, DATA_CEPAT: 4, EKSTERNAL: 2, BAB_WRITE: 4, APPROVAL: 0 }, bantuan: true },
+      full8:   { tag: 'Simulasi Full 8 Jam PQR',   startSub: 'Full 8 Jam PQR',        days: { L13_STAB: 3, DATA_BERAT: 6,  DATA_CEPAT: 3, EKSTERNAL: 2, BAB_WRITE: 2, APPROVAL: 0 }, bantuan: true },
+      naira14: { tag: 'Ringan 25 Batch (14 HK)',   startSub: 'Ringan 25 Batch',       days: { L13_STAB: 1, DATA_BERAT: 5,  DATA_CEPAT: 3, EKSTERNAL: 1, BAB_WRITE: 4, APPROVAL: 0 }, bantuan: false }
     };
 
-    // Pure 1280 x 720 16:9 Slide Coordinates — Zero Overlaps!
-    const NODES = [
-      { id: 'START',      shape: 'pill',    cx: 84,   cy: 376, w: 128, h: 94,  title: 'MULAI PQR',                sub: 'Tgl 1 • 4 Jam/Hr',                  editable: false, cat: 'terminal' },
-      { id: 'D_POV',      shape: 'diamond', cx: 276,  cy: 204, w: 176, h: 106, title: 'Strategi Alur?',           sub: '',                                  editable: false, cat: 'decision' },
-      { id: 'BANTUAN',    shape: 'rect',    cx: 276,  cy: 564, w: 196, h: 98,  title: 'PIC PQR & Dukungan Tim',   sub: 'Min. 4 jam/hr • Data kurang',       editable: false, cat: 'assist', code: 'PIC PQR' },
-      { id: 'L13_STAB',   shape: 'rect',    cx: 562,  cy: 188, w: 276, h: 102, title: 'L13: Stabilita (0–36 Bln)', sub: 'Opsi B: Prioritas awal (parsial)',  editable: true,  cat: 'work' },
-      { id: 'DATA_BERAT', shape: 'rect',    cx: 562,  cy: 376, w: 276, h: 102, title: 'Data Berat: L6–L8 IPC/QC',  sub: 'Excel + Minitab 2–3 jam • Opsi C',  editable: true,  cat: 'work' },
-      { id: 'DATA_CEPAT', shape: 'rect',    cx: 562,  cy: 564, w: 276, h: 102, title: 'Data Cepat & Register QA',  sub: 'L1–L5 Oracle & L9–L12 • Opsi D',    editable: true,  cat: 'work' },
-      { id: 'EKSTERNAL',  shape: 'rect',    cx: 882,  cy: 272, w: 232, h: 102, title: 'Data Eksternal & NIE',      sub: 'L14–L20 • Req H1 & Rem. H-7',       editable: true,  cat: 'work' },
-      { id: 'BAB_WRITE',  shape: 'rect',    cx: 882,  cy: 502, w: 232, h: 102, title: 'Penulisan Bab 1–6',         sub: 'Narasi Word (PIC Utama)',           editable: true,  cat: 'work' },
-      { id: 'MUTER_TTD',  shape: 'rect',    cx: 1154, cy: 272, w: 220, h: 102, title: 'Sirkulasi Approval Awal',   sub: 'TTD TS, FUPP & CC • Sisa QC',       editable: false, cat: 'assist', code: 'OPSI A' },
-      { id: 'FINISH',     shape: 'pill',    cx: 1154, cy: 502, w: 220, h: 98,  title: 'PQR SELESAI',               sub: 'Tgl 1 → Tgl 1',                     editable: false, cat: 'terminal' }
+    const S2_NODES = [
+      // Col 1: Mulai, Strategi & PIC PQR (Peran Konkret + Reminder H1/H5/H-7!)
+      { id: 'START',      shape: 'pill',    cx: 138,  cy: 158, w: 224, h: 76,  title: 'MULAI PQR (Tgl 1)',        sub: 'Min. 4 Jam/Hr',                      editable: false, cat: 'terminal' },
+      { id: 'D_POV',      shape: 'diamond', cx: 138,  cy: 304, w: 184, h: 96,  title: 'Strategi Alur?',           sub: '',                                   editable: false, cat: 'decision' },
+      { id: 'BANTUAN',    shape: 'list',    cx: 138,  cy: 498, w: 228, h: 156, title: 'PIC PQR & Dukungan Tim',   code: 'PIC • 4 JAM/HR',                     editable: false, cat: 'assist',
+        lines: ['• Rem. Email: H1, H5 (4 HK), H-7', '• Bantu: Input raw data & PPI kurang', '• Bantu: Cek ED, NIE & BN/FGBuy'] },
+
+      // Col 2: Tahap 1 — 20 Lampiran (Semua Terhubung!)
+      { id: 'L13_STAB',   shape: 'rect',    cx: 484,  cy: 178, w: 300, h: 90,  title: 'L13: Stabilita (0–36 Bln)', sub: 'Excel non-Minitab • Klik Opsi B',    editable: true,  cat: 'work' },
+      { id: 'DATA_BERAT', shape: 'rect',    cx: 484,  cy: 314, w: 300, h: 90,  title: 'L6–L8: Data Berat IPC & QC', sub: 'Dibantu PIC input data • Opsi C',    editable: true,  cat: 'work' },
+      { id: 'DATA_CEPAT', shape: 'rect',    cx: 484,  cy: 450, w: 300, h: 90,  title: 'L1–5 & L9–12: Data Cepat',  sub: 'OOS tetap PIC produk • Opsi D',      editable: true,  cat: 'work' },
+      { id: 'EKSTERNAL',  shape: 'rect',    cx: 484,  cy: 586, w: 300, h: 90,  title: 'L14–L20: Data Eksternal',   sub: 'H1 Email → H5 (4 HK) → H-7 Cek',     editable: true,  cat: 'work' },
+
+      // Col 3: Tahap 2 — Penulisan Bab 1–6 (SOP: Tetap PIC Produk)
+      { id: 'BAB_WRITE',  shape: 'rect',    cx: 838,  cy: 388, w: 224, h: 112, title: 'Penulisan Bab 1–6',         sub: 'Utuh + Bab 4.10 (PIC Produk)',       editable: true,  cat: 'work' },
+
+      // Col 4: Tahap 3 — Approval & Selesai
+      { id: 'APPROVAL',   shape: 'rect',    cx: 1140, cy: 266, w: 238, h: 104, title: 'Approval PQR Lengkap',      sub: 'TTD TS, FUPP, CC & QC sekaligus',    editable: false, cat: 'assist', code: 'APPROVAL' },
+      { id: 'FINISH',     shape: 'pill',    cx: 1140, cy: 500, w: 238, h: 96,  title: 'PQR SELESAI',               sub: 'Tgl 1 → Tgl 1',                      editable: false, cat: 'terminal' }
     ];
 
+    // =========================================================
+    // SHARED APP STATE
+    // =========================================================
     const state = {
-      pathway: 'tio_muter',
-      preset: 'opt24',
-      customDur: false,
+      slide: 1, // Start on Slide 1 (Tanpa PIC), press ArrowRight or click Slide 2 (Dengan PIC)!
+      s1Preset: 'old35',
+      s1Custom: false,
+      s1Days: { ...S1_PRESETS.old35.days },
+
+      pathway: 'naira_stab',
+      s2Preset: 'opt24',
+      s2Custom: false,
       bantuanOn: true,
+      s2Days: { ...S2_PRESETS.opt24.days },
+
       darkMode: false,
-      days: { ...PRESETS.opt24.days },
       playing: true,
       pulseNodeId: null
     };
 
     let animRaf = null, animIdx = 0, animT = 0, animLast = 0;
 
-    function computeSchedule() {
-      const pw = PATHWAYS[state.pathway];
-      let cursor = 1, stepNum = 0;
-      const meta = {};
-      pw.order.forEach(id => {
-        const hk = state.days[id] || 0;
-        stepNum++;
-        if (id === 'MUTER_TTD') {
-          meta[id] = { step: stepNum, hk: 0, startH: cursor, endH: cursor, muter: true };
-        } else {
-          const startH = cursor;
-          const endH = cursor + hk - 1;
-          cursor = endH + 1;
-          meta[id] = { step: stepNum, hk, startH, endH };
-        }
-      });
-      const lamp = (state.days.L13_STAB || 0) + (state.days.DATA_BERAT || 0) + (state.days.DATA_CEPAT || 0) + (state.days.EKSTERNAL || 0);
-      const bab = state.days.BAB_WRITE || 0;
-      const total = lamp + bab;
-      const diff = 35 - total;
-      const pct = Math.round((diff / 35) * 100);
-      return { meta, lamp, bab, total, diff, pct, pw };
-    }
-
-    function buildEdges() {
-      const byId = {};
-      NODES.forEach(n => byId[n.id] = n);
-      const T = id => [byId[id].cx, byId[id].cy - byId[id].h / 2];
-      const B = id => [byId[id].cx, byId[id].cy + byId[id].h / 2];
-      const L = id => [byId[id].cx - byId[id].w / 2, byId[id].cy];
-      const R = id => [byId[id].cx + byId[id].w / 2, byId[id].cy];
-
-      const pw = state.pathway;
-      const edges = [];
-
-      if (pw === 'tio_muter') {
-        edges.push(
-          { id: 'a1', from: 'START', to: 'D_POV', active: true, tone: 'primary', pts: [R('START'), [162, 376], [162, 204], L('D_POV')] },
-          { id: 'a2', from: 'D_POV', to: 'DATA_CEPAT', active: true, tone: 'warning', pts: [B('D_POV'), [276, 300], [388, 300], [388, 564], L('DATA_CEPAT')], label: 'Opsi A: Stabilita di Akhir', lpos: [306, 300] },
-          { id: 'a3', from: 'DATA_CEPAT', to: 'DATA_BERAT', active: true, tone: 'primary', pts: [T('DATA_CEPAT'), B('DATA_BERAT')], label: '#1 → #2', lpos: [604, 470] },
-          { id: 'a4', from: 'DATA_BERAT', to: 'EKSTERNAL', active: true, tone: 'primary', pts: [R('DATA_BERAT'), [732, 376], [732, 272], L('EKSTERNAL')], label: '#2 → #3', lpos: [732, 294] },
-          { id: 'a5', from: 'EKSTERNAL', to: 'BAB_WRITE', active: true, tone: 'primary', pts: [B('EKSTERNAL'), T('BAB_WRITE')], label: '#3 → #4', lpos: [924, 386] },
-          { id: 'a6', from: 'BAB_WRITE', to: 'MUTER_TTD', active: true, tone: 'success', pts: [R('BAB_WRITE'), [1021, 502], [1021, 272], L('MUTER_TTD')], label: 'Sirkulasi TTD', lpos: [1021, 386] },
-          { id: 'a7', from: 'MUTER_TTD', to: 'FINISH', active: true, tone: 'success', pts: [B('MUTER_TTD'), T('FINISH')], label: 'Final TTD QC', lpos: [1154, 386] },
-          { id: 'b_stab', from: 'L13_STAB', to: 'MUTER_TTD', active: true, tone: 'warning', pts: [[672, 137], [672, 92], [1214, 92], [1214, 221]], label: 'Stabilita Masuk Akhir → TTD QC', lpos: [942, 92] },
-          { id: 'bg1', from: 'D_POV', to: 'L13_STAB', active: false, tone: 'primary', pts: [R('D_POV'), [388, 204], [388, 188], L('L13_STAB')] }
-        );
-      } else if (pw === 'naira_stab') {
-        edges.push(
-          { id: 'a1', from: 'START', to: 'D_POV', active: true, tone: 'primary', pts: [R('START'), [162, 376], [162, 204], L('D_POV')] },
-          { id: 'a2', from: 'D_POV', to: 'L13_STAB', active: true, tone: 'success', pts: [R('D_POV'), [388, 204], [388, 188], L('L13_STAB')], label: 'Opsi B: Stabilita Awal', lpos: [340, 134] },
-          { id: 'a3', from: 'L13_STAB', to: 'DATA_BERAT', active: true, tone: 'primary', pts: [B('L13_STAB'), T('DATA_BERAT')], label: '#1 → #2', lpos: [604, 282] },
-          { id: 'a4', from: 'DATA_BERAT', to: 'DATA_CEPAT', active: true, tone: 'primary', pts: [B('DATA_BERAT'), T('DATA_CEPAT')], label: '#2 → #3', lpos: [604, 470] },
-          { id: 'a5', from: 'DATA_CEPAT', to: 'EKSTERNAL', active: true, tone: 'primary', pts: [R('DATA_CEPAT'), [732, 564], [732, 272], L('EKSTERNAL')], label: '#3 → #4', lpos: [732, 294] },
-          { id: 'a6', from: 'EKSTERNAL', to: 'BAB_WRITE', active: true, tone: 'primary', pts: [B('EKSTERNAL'), T('BAB_WRITE')], label: '#4 → #5', lpos: [924, 386] },
-          { id: 'a7', from: 'BAB_WRITE', to: 'FINISH', active: true, tone: 'success', pts: [R('BAB_WRITE'), L('FINISH')], label: 'TTD', lpos: [1021, 502] },
-          { id: 'bg1', from: 'BAB_WRITE', to: 'MUTER_TTD', active: false, tone: 'success', pts: [R('BAB_WRITE'), [1021, 502], [1021, 272], L('MUTER_TTD')] }
-        );
-      } else if (pw === 'heavy_first') {
-        edges.push(
-          { id: 'a1', from: 'START', to: 'DATA_BERAT', active: true, tone: 'primary', pts: [R('START'), L('DATA_BERAT')], label: 'Opsi C: Data Berat', lpos: [284, 376] },
-          { id: 'a2', from: 'DATA_BERAT', to: 'DATA_CEPAT', active: true, tone: 'primary', pts: [B('DATA_BERAT'), T('DATA_CEPAT')], label: '#1 → #2', lpos: [604, 470] },
-          { id: 'a3', from: 'DATA_CEPAT', to: 'L13_STAB', active: true, tone: 'primary', pts: [R('DATA_CEPAT'), [722, 564], [722, 206], [700, 206]], label: '#2 → #3', lpos: [732, 470] },
-          { id: 'a4', from: 'L13_STAB', to: 'EKSTERNAL', active: true, tone: 'primary', pts: [[700, 170], [744, 170], [744, 272], L('EKSTERNAL')], label: '#3 → #4', lpos: [732, 282] },
-          { id: 'a5', from: 'EKSTERNAL', to: 'BAB_WRITE', active: true, tone: 'primary', pts: [B('EKSTERNAL'), T('BAB_WRITE')], label: '#4 → #5', lpos: [924, 386] },
-          { id: 'a6', from: 'BAB_WRITE', to: 'FINISH', active: true, tone: 'success', pts: [R('BAB_WRITE'), L('FINISH')], label: 'TTD', lpos: [1021, 502] },
-          { id: 'bg1', from: 'START', to: 'D_POV', active: false, tone: 'primary', pts: [R('START'), [162, 376], [162, 204], L('D_POV')] }
-        );
-      } else {
-        edges.push(
-          { id: 'a1', from: 'START', to: 'DATA_CEPAT', active: true, tone: 'primary', pts: [R('START'), [162, 376], [162, 652], [390, 652], [390, 564], L('DATA_CEPAT')], label: 'Opsi D: Data Cepat', lpos: [276, 652] },
-          { id: 'a2', from: 'DATA_CEPAT', to: 'DATA_BERAT', active: true, tone: 'primary', pts: [T('DATA_CEPAT'), B('DATA_BERAT')], label: '#1 → #2', lpos: [604, 470] },
-          { id: 'a3', from: 'DATA_BERAT', to: 'L13_STAB', active: true, tone: 'primary', pts: [T('DATA_BERAT'), B('L13_STAB')], label: '#2 → #3', lpos: [604, 282] },
-          { id: 'a4', from: 'L13_STAB', to: 'EKSTERNAL', active: true, tone: 'primary', pts: [R('L13_STAB'), [732, 188], [732, 272], L('EKSTERNAL')], label: '#3 → #4', lpos: [732, 294] },
-          { id: 'a5', from: 'EKSTERNAL', to: 'BAB_WRITE', active: true, tone: 'primary', pts: [B('EKSTERNAL'), T('BAB_WRITE')], label: '#4 → #5', lpos: [924, 386] },
-          { id: 'a6', from: 'BAB_WRITE', to: 'FINISH', active: true, tone: 'success', pts: [R('BAB_WRITE'), L('FINISH')], label: 'TTD', lpos: [1021, 502] },
-          { id: 'bg1', from: 'START', to: 'D_POV', active: false, tone: 'primary', pts: [R('START'), [162, 376], [162, 204], L('D_POV')] }
-        );
-      }
-
-      edges.push({
-        id: 'e_bantu', from: 'BANTUAN', to: 'DATA_BERAT', active: state.bantuanOn, tone: 'success',
-        pts: [R('BANTUAN'), [406, 564], [406, 404], [L('DATA_BERAT')[0], 404]],
-        label: state.bantuanOn ? 'Dukungan Tim (-2 HK)' : 'Dukungan OFF',
-        lpos: [302, 478]
-      });
-
-      return edges;
-    }
-
-    function getAnimEdges() {
-      return buildEdges().filter(e => e.active && e.id.startsWith('a'));
-    }
-
-    function onNodeClick(id) {
-      if (id === 'START' || id === 'FINISH') {
-        cyclePreset();
-        return;
-      }
-      if (id === 'D_POV') {
-        switchPathway(state.pathway === 'tio_muter' ? 'naira_stab' : 'tio_muter');
-      } else if (id === 'L13_STAB') {
-        switchPathway('naira_stab');
-      } else if (id === 'DATA_BERAT') {
-        switchPathway('heavy_first');
-      } else if (id === 'DATA_CEPAT') {
-        switchPathway('fast_first');
-      } else if (id === 'MUTER_TTD') {
-        switchPathway('tio_muter');
-      } else if (id === 'BANTUAN') {
-        toggleBantuan();
-      }
-    }
-
-    function switchPathway(pw) {
-      state.pathway = pw;
+    function setSlide(num) {
+      state.slide = num;
       animIdx = 0;
       animT = 0;
       state.pulseNodeId = null;
       render();
     }
 
+    // Keyboard navigation like PowerPoint (Left / Right arrows!)
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight' && state.slide === 1) setSlide(2);
+        else if (e.key === 'ArrowLeft' && state.slide === 2) setSlide(1);
+      });
+    }
+
+    // =========================================================
+    // SCHEDULE CALCULATORS
+    // =========================================================
+    function computeS1Schedule() {
+      const order = ['S1_CEPAT', 'S1_BERAT', 'S1_STAB', 'S1_EKST', 'S1_BAB'];
+      let cursor = 1, step = 0;
+      const meta = {};
+      order.forEach(id => {
+        const hk = state.s1Days[id] || 1;
+        step++;
+        const startH = cursor, endH = cursor + hk - 1;
+        cursor = endH + 1;
+        meta[id] = { step, hk, startH, endH };
+      });
+      const lamp = state.s1Days.S1_CEPAT + state.s1Days.S1_BERAT + state.s1Days.S1_STAB + state.s1Days.S1_EKST;
+      const bab = state.s1Days.S1_BAB;
+      const total = lamp + bab;
+      return { meta, lamp, bab, total };
+    }
+
+    function computeS2Schedule() {
+      const pw = PATHWAYS[state.pathway];
+      let cursor = 1, stepNum = 0;
+      const meta = {};
+      pw.order.forEach(id => {
+        const hk = state.s2Days[id] || 0;
+        stepNum++;
+        if (id === 'APPROVAL') {
+          const apprStart = pw.paralelAkhir ? (meta.BAB_WRITE ? meta.BAB_WRITE.endH + 1 : cursor) : cursor - 1;
+          meta[id] = { step: stepNum, hk: 0, startH: Math.max(1, apprStart), endH: Math.max(1, apprStart), approval: true };
+        } else {
+          const startH = cursor, endH = cursor + hk - 1;
+          cursor = endH + 1;
+          meta[id] = { step: stepNum, hk, startH, endH };
+        }
+      });
+      const lamp = (state.s2Days.L13_STAB || 0) + (state.s2Days.DATA_BERAT || 0) + (state.s2Days.DATA_CEPAT || 0) + (state.s2Days.EKSTERNAL || 0);
+      const bab = state.s2Days.BAB_WRITE || 0;
+      const total = lamp + bab;
+      const diff = 35 - total;
+      const pct = Math.round((diff / 35) * 100);
+      return { meta, lamp, bab, total, diff, pct, pw };
+    }
+
+    // =========================================================
+    // EDGE BUILDERS (SLIDE 1 & SLIDE 2)
+    // =========================================================
+    function buildS1Edges() {
+      const byId = {};
+      S1_NODES.forEach(n => byId[n.id] = n);
+      const T = id => [byId[id].cx, byId[id].cy - byId[id].h / 2];
+      const B = id => [byId[id].cx, byId[id].cy + byId[id].h / 2];
+      const L = id => [byId[id].cx - byId[id].w / 2, byId[id].cy];
+      const R = id => [byId[id].cx + byId[id].w / 2, byId[id].cy];
+
+      return [
+        { id: 'a1', from: 'S1_START', to: 'S1_CEPAT', active: true, tone: 'warning', pts: [R('S1_START'), [276, 204], [276, 186], L('S1_CEPAT')], label: 'Mulai', lpos: [276, 148] },
+        { id: 'a2', from: 'S1_CEPAT', to: 'S1_BERAT', active: true, tone: 'warning', pts: [B('S1_CEPAT'), T('S1_BERAT')], label: '#1 → #2', lpos: [502, 268] },
+        { id: 'a3', from: 'S1_BERAT', to: 'S1_STAB',  active: true, tone: 'error',   pts: [B('S1_BERAT'), T('S1_STAB')],  label: 'Serial (+4 HK)', lpos: [458, 434] },
+        { id: 'a4', from: 'S1_STAB',  to: 'S1_EKST',  active: true, tone: 'error',   pts: [R('S1_STAB'), [638, 516], [638, 238], L('S1_EKST')], label: 'Baru Email (+4 HK)', lpos: [676, 356] },
+        { id: 'a5', from: 'S1_EKST',  to: 'S1_BAB',   active: true, tone: 'warning', pts: [B('S1_EKST'), T('S1_BAB')],   label: 'Tunggu Balas', lpos: [814, 356] },
+        { id: 'a6', from: 'S1_BAB',   to: 'S1_APPR',  active: true, tone: 'warning', pts: [R('S1_BAB'), [984, 472], [984, 256], L('S1_APPR')], label: 'Serial', lpos: [984, 362] },
+        { id: 'a7', from: 'S1_APPR',  to: 'S1_FINISH', active: true, tone: 'error',  pts: [B('S1_APPR'), T('S1_FINISH')], label: 'Lewat 1 Bln', lpos: [1136, 375] },
+        // Root-cause disruption connector
+        { id: 'e_dis', from: 'S1_ISSUE', to: 'S1_BERAT', active: true, tone: 'error', pts: [R('S1_ISSUE'), [276, 454], [276, 350], L('S1_BERAT')], label: 'Terpotong PPI', lpos: [212, 328] }
+      ];
+    }
+
+    function buildS2Edges() {
+      const byId = {};
+      S2_NODES.forEach(n => byId[n.id] = n);
+      const T = id => [byId[id].cx, byId[id].cy - byId[id].h / 2];
+      const B = id => [byId[id].cx, byId[id].cy + byId[id].h / 2];
+      const L = id => [byId[id].cx - byId[id].w / 2, byId[id].cy];
+      const R = id => [byId[id].cx + byId[id].w / 2, byId[id].cy];
+
+      const pw = state.pathway;
+      const edges = [
+        { id: 'a1', from: 'START', to: 'D_POV', active: true, tone: 'primary', pts: [B('START'), T('D_POV')], label: 'Mulai H1', lpos: [138, 226] }
+      ];
+
+      // Concrete Email Reminder Track (PIC mengingatkan di H1, Follow-Up H5, Cek Final H-7!)
+      edges.push({
+        id: 'p_rem', from: 'BANTUAN', to: 'EKSTERNAL', active: true, tone: 'success',
+        pts: [B('BANTUAN'), [138, 616], [292, 616], [292, 586], L('EKSTERNAL')],
+        label: '📧 H1 Email • 🔔 H5 (4 HK) • 🔔 H-7',
+        lpos: [164, 616]
+      });
+
+      if (pw === 'naira_stab') {
+        edges.push(
+          { id: 'a2', from: 'D_POV', to: 'L13_STAB', active: true, tone: 'primary', pts: [R('D_POV'), [268, 304], [268, 178], L('L13_STAB')], label: 'Opsi B', lpos: [268, 240] },
+          { id: 'a3', from: 'L13_STAB', to: 'DATA_BERAT', active: true, tone: 'primary', pts: [B('L13_STAB'), T('DATA_BERAT')], label: '#1 → #2', lpos: [528, 246] },
+          { id: 'a4', from: 'DATA_BERAT', to: 'DATA_CEPAT', active: true, tone: 'primary', pts: [B('DATA_BERAT'), T('DATA_CEPAT')], label: '#2 → #3', lpos: [528, 382] },
+          { id: 'a5', from: 'DATA_CEPAT', to: 'EKSTERNAL', active: true, tone: 'primary', pts: [B('DATA_CEPAT'), T('EKSTERNAL')], label: '#3 → #4', lpos: [528, 518] },
+          { id: 'a6', from: 'EKSTERNAL', to: 'BAB_WRITE', active: true, tone: 'primary', pts: [R('EKSTERNAL'), [684, 586], [684, 388], L('BAB_WRITE')], label: '20 Lamp. Utuh', lpos: [684, 518] },
+          { id: 'a7', from: 'BAB_WRITE', to: 'APPROVAL', active: true, tone: 'success', pts: [R('BAB_WRITE'), [990, 388], [990, 266], L('APPROVAL')], label: 'Review', lpos: [990, 342] },
+          { id: 'a8', from: 'APPROVAL', to: 'FINISH', active: true, tone: 'success', pts: [B('APPROVAL'), T('FINISH')], label: 'Approved', lpos: [1140, 386] }
+        );
+      } else if (pw === 'tio_muter') {
+        edges.push(
+          { id: 'a2', from: 'D_POV', to: 'DATA_CEPAT', active: true, tone: 'warning', pts: [R('D_POV'), [268, 304], [268, 450], L('DATA_CEPAT')], label: 'Opsi A', lpos: [268, 382] },
+          { id: 'a3', from: 'DATA_CEPAT', to: 'DATA_BERAT', active: true, tone: 'primary', pts: [T('DATA_CEPAT'), B('DATA_BERAT')], label: '#1 → #2', lpos: [528, 382] },
+          { id: 'a4', from: 'DATA_BERAT', to: 'EKSTERNAL', active: true, tone: 'primary', pts: [[634, 332], [660, 332], [660, 586], R('EKSTERNAL')], label: '#2 → #3', lpos: [678, 518] },
+          { id: 'a5', from: 'EKSTERNAL', to: 'BAB_WRITE', active: true, tone: 'primary', pts: [[634, 568], [686, 568], [686, 388], L('BAB_WRITE')], label: 'Draft Bab', lpos: [686, 474] },
+          { id: 'a6', from: 'BAB_WRITE', to: 'APPROVAL', active: true, tone: 'success', pts: [R('BAB_WRITE'), [990, 388], [990, 266], L('APPROVAL')], label: 'Sirkulasi', lpos: [990, 342] },
+          { id: 'a7', from: 'APPROVAL', to: 'FINISH', active: true, tone: 'success', pts: [B('APPROVAL'), T('FINISH')], label: 'Final TTD QC', lpos: [1140, 386] },
+          { id: 'p_stab_in', from: 'DATA_BERAT', to: 'L13_STAB', active: true, tone: 'warning', pts: [T('DATA_BERAT'), B('L13_STAB')], label: 'Barengan (Paralel)', lpos: [484, 246] },
+          { id: 'p_stab_out', from: 'L13_STAB', to: 'APPROVAL', active: true, tone: 'warning', pts: [R('L13_STAB'), [1140, 178], T('APPROVAL')], label: 'Stabilita + Bab 4.10 → Final TTD QC', lpos: [860, 178] }
+        );
+      } else if (pw === 'heavy_first') {
+        edges.push(
+          { id: 'a2', from: 'D_POV', to: 'DATA_BERAT', active: true, tone: 'primary', pts: [R('D_POV'), [268, 304], [268, 314], L('DATA_BERAT')], label: 'Opsi C', lpos: [268, 254] },
+          { id: 'a3', from: 'DATA_BERAT', to: 'DATA_CEPAT', active: true, tone: 'primary', pts: [B('DATA_BERAT'), T('DATA_CEPAT')], label: '#1 → #2', lpos: [528, 382] },
+          { id: 'a4', from: 'DATA_CEPAT', to: 'L13_STAB', active: true, tone: 'primary', pts: [[634, 450], [660, 450], [660, 194], [634, 194]], label: '#2 → #3', lpos: [676, 314] },
+          { id: 'a5', from: 'L13_STAB', to: 'EKSTERNAL', active: true, tone: 'primary', pts: [[634, 162], [684, 162], [684, 586], R('EKSTERNAL')], label: '#3 → #4', lpos: [684, 246] },
+          { id: 'a6', from: 'EKSTERNAL', to: 'BAB_WRITE', active: true, tone: 'primary', pts: [[634, 604], [704, 604], [704, 388], L('BAB_WRITE')], label: '20 Lamp. Utuh', lpos: [684, 518] },
+          { id: 'a7', from: 'BAB_WRITE', to: 'APPROVAL', active: true, tone: 'success', pts: [R('BAB_WRITE'), [990, 388], [990, 266], L('APPROVAL')], label: 'Review', lpos: [990, 342] },
+          { id: 'a8', from: 'APPROVAL', to: 'FINISH', active: true, tone: 'success', pts: [B('APPROVAL'), T('FINISH')], label: 'Approved', lpos: [1140, 386] }
+        );
+      } else {
+        edges.push(
+          { id: 'a2', from: 'D_POV', to: 'DATA_CEPAT', active: true, tone: 'primary', pts: [R('D_POV'), [268, 304], [268, 450], L('DATA_CEPAT')], label: 'Opsi D', lpos: [268, 382] },
+          { id: 'a3', from: 'DATA_CEPAT', to: 'DATA_BERAT', active: true, tone: 'primary', pts: [T('DATA_CEPAT'), B('DATA_BERAT')], label: '#1 → #2', lpos: [528, 382] },
+          { id: 'a4', from: 'DATA_BERAT', to: 'L13_STAB', active: true, tone: 'primary', pts: [T('DATA_BERAT'), B('L13_STAB')], label: '#2 → #3', lpos: [528, 246] },
+          { id: 'a5', from: 'L13_STAB', to: 'EKSTERNAL', active: true, tone: 'primary', pts: [R('L13_STAB'), [664, 178], [664, 586], R('EKSTERNAL')], label: '#3 → #4', lpos: [678, 246] },
+          { id: 'a6', from: 'EKSTERNAL', to: 'BAB_WRITE', active: true, tone: 'primary', pts: [[634, 604], [696, 604], [696, 388], L('BAB_WRITE')], label: '20 Lamp. Utuh', lpos: [684, 518] },
+          { id: 'a7', from: 'BAB_WRITE', to: 'APPROVAL', active: true, tone: 'success', pts: [R('BAB_WRITE'), [990, 388], [990, 266], L('APPROVAL')], label: 'Review', lpos: [990, 342] },
+          { id: 'a8', from: 'APPROVAL', to: 'FINISH', active: true, tone: 'success', pts: [B('APPROVAL'), T('FINISH')], label: 'Approved', lpos: [1140, 386] }
+        );
+      }
+
+      // Operational PIC Backup arrow directly to DATA_BERAT (-2 HK)
+      edges.push({
+        id: 'e_bantu', from: 'BANTUAN', to: 'DATA_BERAT', active: state.bantuanOn, tone: 'success',
+        pts: [[252, 480], [296, 480], [296, 330], [L('DATA_BERAT')[0], 330]],
+        label: state.bantuanOn ? 'Bantu Data (-2 HK)' : 'Backup OFF',
+        lpos: [138, 392]
+      });
+
+      return edges;
+    }
+
+    function getActiveEdges() {
+      return state.slide === 1 ? buildS1Edges() : buildS2Edges();
+    }
+
+    function getAnimEdges() {
+      return getActiveEdges().filter(e => e.active && e.id.startsWith('a'));
+    }
+
+    // =========================================================
+    // INTERACTIONS (BOTH SLIDES)
+    // =========================================================
+    function onNodeClick(id) {
+      if (state.slide === 1) {
+        if (id === 'S1_START' || id === 'S1_FINISH') cyclePreset();
+        else if (id === 'S1_ISSUE') setSlide(2); // Click problem box to jump to Solution Slide 2!
+        return;
+      }
+      if (id === 'START' || id === 'FINISH') {
+        cyclePreset();
+        return;
+      }
+      if (id === 'D_POV') switchPathway(state.pathway === 'naira_stab' ? 'tio_muter' : 'naira_stab');
+      else if (id === 'L13_STAB') switchPathway('naira_stab');
+      else if (id === 'DATA_BERAT') switchPathway('heavy_first');
+      else if (id === 'DATA_CEPAT') switchPathway('fast_first');
+      else if (id === 'APPROVAL') switchPathway(state.pathway === 'tio_muter' ? 'naira_stab' : 'tio_muter');
+      else if (id === 'BANTUAN') toggleBantuan();
+    }
+
+    function switchPathway(pw) {
+      state.pathway = pw;
+      animIdx = 0; animT = 0; state.pulseNodeId = null;
+      render();
+    }
+
     function cyclePreset() {
-      const idx = PRESET_ORDER.indexOf(state.preset);
-      const next = PRESET_ORDER[(idx + 1) % PRESET_ORDER.length];
-      state.preset = next;
-      state.customDur = false;
-      state.days = { ...PRESETS[next].days };
-      state.bantuanOn = PRESETS[next].bantuan;
+      if (state.slide === 1) {
+        const idx = S1_PRESET_ORDER.indexOf(state.s1Preset);
+        const next = S1_PRESET_ORDER[(idx + 1) % S1_PRESET_ORDER.length];
+        state.s1Preset = next;
+        state.s1Custom = false;
+        state.s1Days = { ...S1_PRESETS[next].days };
+      } else {
+        const idx = S2_PRESET_ORDER.indexOf(state.s2Preset);
+        const next = S2_PRESET_ORDER[(idx + 1) % S2_PRESET_ORDER.length];
+        state.s2Preset = next;
+        state.s2Custom = false;
+        state.s2Days = { ...S2_PRESETS[next].days };
+        state.bantuanOn = S2_PRESETS[next].bantuan;
+      }
       render();
     }
 
     function toggleBantuan() {
       state.bantuanOn = !state.bantuanOn;
-      state.customDur = true;
-      if (state.bantuanOn) {
-        state.days.DATA_BERAT = Math.max(4, state.days.DATA_BERAT - 2);
-      } else {
-        state.days.DATA_BERAT = state.days.DATA_BERAT + 2;
-      }
+      state.s2Custom = true;
+      if (state.bantuanOn) state.s2Days.DATA_BERAT = Math.max(4, state.s2Days.DATA_BERAT - 2);
+      else state.s2Days.DATA_BERAT = state.s2Days.DATA_BERAT + 2;
       render();
     }
 
     function adjustDays(id, delta) {
-      if (state.days[id] === undefined) return;
-      state.days[id] = Math.max(1, state.days[id] + delta);
-      state.customDur = true;
+      if (state.slide === 1) {
+        if (state.s1Days[id] === undefined) return;
+        state.s1Days[id] = Math.max(1, state.s1Days[id] + delta);
+        state.s1Custom = true;
+      } else {
+        if (state.s2Days[id] === undefined) return;
+        state.s2Days[id] = Math.max(1, state.s2Days[id] + delta);
+        state.s2Custom = true;
+      }
       render();
     }
 
@@ -391,12 +523,12 @@
       sh.classList.toggle('theme-dark', state.darkMode);
       sh.classList.toggle('theme-light', !state.darkMode);
       document.body.style.background = state.darkMode ? '#000000' : '#f1f5f9';
-      renderMiniCtrl();
+      renderBottomNav();
     }
 
     function togglePlay() {
       state.playing = !state.playing;
-      renderMiniCtrl();
+      renderBottomNav();
       if (state.playing) {
         animLast = performance.now();
         document.getElementById('layerOrb').style.display = 'block';
@@ -407,6 +539,9 @@
       }
     }
 
+    // =========================================================
+    // CONTINUOUS ORB ANIMATION
+    // =========================================================
     function polyLen(pts) {
       let tot = 0; const segs = [];
       for (let i = 0; i < pts.length - 1; i++) {
@@ -431,10 +566,11 @@
     }
 
     function setOrb(x, y) {
-      document.getElementById('orbDot').setAttribute('cx', x);
-      document.getElementById('orbDot').setAttribute('cy', y);
-      document.getElementById('orbRing').setAttribute('cx', x);
-      document.getElementById('orbRing').setAttribute('cy', y);
+      const col = state.slide === 1 ? 'var(--s-error)' : 'var(--s-primary)';
+      const dot = document.getElementById('orbDot');
+      const ring = document.getElementById('orbRing');
+      dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('fill', col);
+      ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('fill', col);
     }
 
     function tick(ts) {
@@ -460,7 +596,8 @@
     }
 
     function updatePulseClass() {
-      NODES.forEach(n => {
+      const list = state.slide === 1 ? S1_NODES : S2_NODES;
+      list.forEach(n => {
         const el = document.getElementById('node_' + n.id);
         if (el) el.classList.toggle('node-pulse', n.id === state.pulseNodeId);
       });
@@ -470,62 +607,54 @@
       return pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
     }
 
-    function renderMiniCtrl() {
-      document.getElementById('layerMiniCtrl').innerHTML = `
+    // =========================================================
+    // RENDERERS
+    // =========================================================
+    function renderBottomNav() {
+      const s1Tot = computeS1Schedule().total;
+      const s2Tot = computeS2Schedule().total;
+      const a1 = state.slide === 1;
+      const a2 = state.slide === 2;
+
+      document.getElementById('layerBottomNav').innerHTML = `
+        <line x1="0" y1="664" x2="1280" y2="664" stroke="var(--s-divider)" stroke-width="1.2" />
+        <rect x="0" y="664" width="1280" height="56" fill="var(--s-card)" />
+
+        <g class="clickable-pill" onclick="setSlide(1)">
+          <rect x="24" y="676" width="268" height="32" rx="9" fill="${a1 ? 'var(--s-error-fill)' : 'var(--s-canvas)'}" stroke="${a1 ? 'var(--s-error)' : 'var(--s-border)'}" stroke-width="1.5" />
+          <text x="158" y="697" font-size="12.5" font-weight="800" fill="${a1 ? 'var(--s-primary-fg)' : 'var(--s-fg)'}" text-anchor="middle">Slide 1: Tanpa PIC (${s1Tot} HK)</text>
+        </g>
+
+        <g class="clickable-pill" onclick="setSlide(2)">
+          <rect x="304" y="676" width="326" height="32" rx="9" fill="${a2 ? 'var(--s-primary-fill)' : 'var(--s-canvas)'}" stroke="${a2 ? 'var(--s-primary)' : 'var(--s-border)'}" stroke-width="1.5" />
+          <text x="467" y="697" font-size="12.5" font-weight="800" fill="${a2 ? 'var(--s-primary-fg)' : 'var(--s-fg)'}" text-anchor="middle">Slide 2: Dengan PIC &amp; Reminder (${s2Tot} HK)</text>
+        </g>
+
+        <text x="648" y="696" font-size="12" fill="var(--s-muted)">Gunakan tombol ← / → di keyboard untuk pindah slide</text>
+
         <g class="clickable-pill" onclick="toggleTheme()">
-          <rect x="1152" y="678" width="52" height="28" rx="14" fill="var(--s-card)" stroke="var(--s-border)" stroke-width="1.2" />
+          <rect x="1152" y="678" width="52" height="28" rx="14" fill="var(--s-canvas)" stroke="var(--s-border)" stroke-width="1.2" />
           <text x="1178" y="696" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="middle">${state.darkMode ? '☀' : '🌙'}</text>
         </g>
         <g class="clickable-pill" onclick="togglePlay()">
-          <rect x="1212" y="678" width="52" height="28" rx="14" fill="var(--s-card)" stroke="var(--s-border)" stroke-width="1.2" />
+          <rect x="1212" y="678" width="52" height="28" rx="14" fill="var(--s-canvas)" stroke="var(--s-border)" stroke-width="1.2" />
           <text x="1238" y="696" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="middle">${state.playing ? '⏸' : '▶'}</text>
         </g>
       `;
     }
 
-    function render() {
-      const s = computeSchedule();
-      const edges = buildEdges();
-      const presetObj = PRESETS[state.preset];
-      const badgeColor = s.total <= 24 ? 'var(--s-success)' : (s.total <= 28 ? 'var(--s-warning)' : 'var(--s-error)');
-      const badgeBg = s.total <= 24 ? 'var(--s-success-bg)' : (s.total <= 28 ? 'var(--s-warning-bg)' : 'var(--s-error-bg)');
-      const deltaTxt = s.diff > 0 ? `Hemat -${s.diff} HK (${s.pct}%)` : (s.diff === 0 ? 'Baseline 35 HK' : `+${Math.abs(s.diff)} HK`);
-      const modeTxt = state.customDur ? 'Durasi Kustom ↻' : `${presetObj.tag} ↻`;
-
-      document.getElementById('layerHeader').innerHTML = `
-        <rect x="0" y="0" width="1280" height="68" fill="var(--s-card)" />
-        <line x1="0" y1="68" x2="1280" y2="68" stroke="var(--s-divider)" stroke-width="1.5" />
-        <text x="26" y="31" font-size="18.5" font-weight="800" fill="var(--s-fg)">${s.pw.title}</text>
-        <text x="26" y="53" font-size="12.5" fill="var(--s-muted)">Klik kotak untuk memilih strategi alur • Klik − / + pada kotak untuk ubah HK • Klik kotak kanan untuk ganti skenario</text>
-
-        <g class="clickable-pill" onclick="cyclePreset()">
-          <rect x="942" y="10" width="314" height="48" rx="11" fill="${badgeBg}" stroke="${badgeColor}" stroke-width="1.8" />
-          <text x="960" y="39" font-size="23" font-weight="800" fill="${badgeColor}">${s.total} HK</text>
-          <text x="1048" y="29" font-size="12.5" font-weight="700" fill="var(--s-fg)">${modeTxt}</text>
-          <text x="1048" y="48" font-size="12" font-weight="600" fill="${badgeColor}">${s.lamp} Lamp + ${s.bab} Bab • ${deltaTxt}</text>
-        </g>
-      `;
-
-      document.getElementById('layerZones').innerHTML = `
-        <rect x="408" y="106" width="308" height="584" rx="14" fill="var(--s-card)" fill-opacity="0.72" stroke="var(--s-divider)" stroke-dasharray="5 5" />
-        <text x="424" y="126" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="start">TAHAP LAMPIRAN (PILIH URUTAN)</text>
-
-        <rect x="754" y="182" width="256" height="414" rx="14" fill="var(--s-card)" fill-opacity="0.72" stroke="var(--s-divider)" stroke-dasharray="5 5" />
-        <text x="768" y="204" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="start">EKSTERNAL &amp; PENULISAN</text>
-
-        <rect x="1032" y="182" width="242" height="414" rx="14" fill="var(--s-card)" fill-opacity="0.72" stroke="var(--s-divider)" stroke-dasharray="5 5" />
-        <text x="1046" y="204" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="start">FINALISASI &amp; APPROVAL</text>
-      `;
-
+    function renderEdgesLayer(edges) {
       const toneC = {
         primary: 'var(--s-primary)',
         success: 'var(--s-success)',
-        warning: 'var(--s-warning)'
+        warning: 'var(--s-warning)',
+        error:   'var(--s-error)'
       };
       const toneM = {
         primary: 'url(#arrPrimary)',
         success: 'url(#arrSuccess)',
-        warning: 'url(#arrWarning)'
+        warning: 'url(#arrWarning)',
+        error:   'url(#arrError)'
       };
 
       document.getElementById('layerEdges').innerHTML = edges.map(e => {
@@ -549,12 +678,150 @@
           </g>
         `;
       }).join('');
+    }
 
-      document.getElementById('layerNodes').innerHTML = NODES.map(node => {
+    function renderStepper(x, y, nodeW, id, hk) {
+      const rx = x + nodeW - 94;
+      const ry = y + 9;
+      return `
+        <g>
+          <rect x="${rx}" y="${ry}" width="84" height="24" rx="6" fill="var(--s-card)" stroke="var(--s-border)" stroke-width="1.2" />
+          <g class="step-btn" onclick="event.stopPropagation(); adjustDays('${id}', -1)">
+            <rect x="${rx + 1}" y="${ry + 1}" width="22" height="22" rx="5" fill="var(--s-canvas)" />
+            <text x="${rx + 12}" y="${ry + 16}" font-size="14" font-weight="800" fill="${hk <= 1 ? 'var(--s-muted)' : 'var(--s-fg)'}" text-anchor="middle">−</text>
+          </g>
+          <text x="${rx + 42}" y="${ry + 16}" font-size="12" font-weight="800" fill="var(--s-fg)" text-anchor="middle">${hk} HK</text>
+          <g class="step-btn" onclick="event.stopPropagation(); adjustDays('${id}', 1)">
+            <rect x="${rx + 61}" y="${ry + 1}" width="22" height="22" rx="5" fill="var(--s-canvas)" />
+            <text x="${rx + 72}" y="${ry + 16}" font-size="14" font-weight="800" fill="var(--s-primary)" text-anchor="middle">+</text>
+          </g>
+        </g>
+      `;
+    }
+
+    function renderSlide1() {
+      const s = computeS1Schedule();
+      const presetObj = S1_PRESETS[state.s1Preset];
+      const over = s.total - 24;
+      const modeTxt = state.s1Custom ? 'Durasi Kustom ↻' : `${presetObj.tag} ↻`;
+
+      document.getElementById('layerHeader').innerHTML = `
+        <rect x="0" y="0" width="1280" height="68" fill="var(--s-card)" />
+        <line x1="0" y1="68" x2="1280" y2="68" stroke="var(--s-divider)" stroke-width="1.5" />
+        <text x="24" y="31" font-size="18" font-weight="800" fill="var(--s-fg)">Slide 1 — Kondisi Sebelumnya: Tanpa PIC &amp; Tanpa Reminder (Serial)</text>
+        <text x="24" y="53" font-size="12.5" fill="var(--s-muted)">Terpotong PPI/EBR tidak menentu • Email data eksternal diminta belakangan (tunggu 4–5 HK) • Klik kotak merah untuk banding ke Slide 2</text>
+
+        <g class="clickable-pill" onclick="cyclePreset()">
+          <rect x="942" y="10" width="314" height="48" rx="11" fill="var(--s-error-bg)" stroke="var(--s-error)" stroke-width="1.8" />
+          <text x="960" y="39" font-size="23" font-weight="800" fill="var(--s-error)">${s.total} HK</text>
+          <text x="1048" y="29" font-size="12.5" font-weight="700" fill="var(--s-fg)">${modeTxt}</text>
+          <text x="1048" y="48" font-size="12" font-weight="600" fill="var(--s-error)">${s.lamp} Lamp + ${s.bab} Bab • ${over > 0 ? '+' + over + ' HK lewat target' : 'Sesuai target'}</text>
+        </g>
+      `;
+
+      document.getElementById('layerZones').innerHTML = `
+        <rect x="298" y="104" width="320" height="482" rx="14" fill="var(--s-card)" fill-opacity="0.72" stroke="var(--s-divider)" stroke-dasharray="5 5" />
+        <text x="312" y="124" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="start">TAHAP 1: LAMPIRAN INTI (SERIAL)</text>
+
+        <rect x="664" y="144" width="300" height="404" rx="14" fill="var(--s-card)" fill-opacity="0.72" stroke="var(--s-divider)" stroke-dasharray="5 5" />
+        <text x="678" y="164" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="start">TAHAP 2: TUNGGU EMAIL &amp; BAB 1–6</text>
+
+        <rect x="1006" y="172" width="260" height="398" rx="14" fill="var(--s-card)" fill-opacity="0.72" stroke="var(--s-divider)" stroke-dasharray="5 5" />
+        <text x="1020" y="192" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="start">TAHAP 3: APPROVAL &amp; HASIL</text>
+      `;
+
+      renderEdgesLayer(buildS1Edges());
+
+      document.getElementById('layerNodes').innerHTML = S1_NODES.map(node => {
+        const info = s.meta[node.id];
+        const isPulsing = node.id === state.pulseNodeId;
+        const x = node.cx - node.w / 2;
+        const y = node.cy - node.h / 2;
+        let inner = '';
+
+        if (node.shape === 'pill') {
+          const isFinish = node.id === 'S1_FINISH';
+          const fill = isFinish ? 'var(--s-error-fill)' : 'var(--s-warning)';
+          const sub1 = isFinish ? `Total H1–H${s.total} (${s.total} HK)` : presetObj.sub;
+          const sub2 = isFinish ? 'Melewati Target 24 HK • Klik ↻' : 'Klik ↻ Ganti 35 / 27 HK';
+          inner = `
+            <rect x="${x}" y="${y}" width="${node.w}" height="${node.h}" rx="${Math.min(34, node.h / 2)}" fill="${fill}" stroke="${fill}" stroke-width="2" />
+            <text x="${node.cx}" y="${node.cy - 12}" font-size="15" font-weight="800" fill="var(--s-primary-fg)" text-anchor="middle">${node.title}</text>
+            <text x="${node.cx}" y="${node.cy + 8}" font-size="12.5" font-weight="700" fill="var(--s-primary-fg)" opacity="0.96" text-anchor="middle">${sub1}</text>
+            <text x="${node.cx}" y="${node.cy + 27}" font-size="12" fill="var(--s-primary-fg)" opacity="0.88" text-anchor="middle">${sub2}</text>
+          `;
+        } else if (node.shape === 'list') {
+          inner = `
+            <rect x="${x}" y="${y}" width="${node.w}" height="${node.h}" rx="12" fill="var(--s-error-bg)" stroke="var(--s-error)" stroke-width="2.2" />
+            <rect x="${x + 10}" y="${y + 10}" width="118" height="23" rx="6" fill="var(--s-error-chip)" />
+            <text x="${x + 18}" y="${y + 25}" font-size="12" font-weight="800" fill="var(--s-error)">${node.code}</text>
+            <text x="${x + 12}" y="${y + 56}" font-size="14" font-weight="800" fill="var(--s-fg)">${node.title}</text>
+            ${node.lines.map((ln, idx) => `<text x="${x + 12}" y="${y + 79 + idx * 22}" font-size="12" font-weight="600" fill="var(--s-fg)">${ln}</text>`).join('')}
+          `;
+        } else {
+          const isErr = node.cat === 'error_work';
+          const isWarn = node.cat === 'warn_work';
+          const bg = isErr ? 'var(--s-error-bg)' : (isWarn ? 'var(--s-warning-bg)' : 'var(--s-node)');
+          const brd = isErr ? 'var(--s-error)' : (isWarn ? 'var(--s-warning)' : 'var(--s-border)');
+          const chipBg = isErr ? 'var(--s-error-chip)' : (isWarn ? 'var(--s-warning-chip)' : 'var(--s-primary-chip)');
+          const chipTxt = isErr ? 'var(--s-error)' : (isWarn ? 'var(--s-warning)' : 'var(--s-primary)');
+          const leftBadge = info ? `#${info.step} • H${info.startH}–H${info.endH}` : (node.code || '');
+          const lw = Math.min(node.w - 110, Math.max(72, leftBadge.length * 7.2 + 14));
+          const rightCtrl = node.editable ? renderStepper(x, y, node.w, node.id, state.s1Days[node.id]) : '';
+
+          inner = `
+            <rect x="${x}" y="${y}" width="${node.w}" height="${node.h}" rx="12" fill="${bg}" stroke="${brd}" stroke-width="${isErr ? 2.4 : 1.8}" />
+            <rect x="${x + 10}" y="${y + 9}" width="${lw}" height="24" rx="6" fill="${chipBg}" />
+            <text x="${x + 17}" y="${y + 25}" font-size="12" font-weight="800" fill="${chipTxt}">${leftBadge}</text>
+            ${rightCtrl}
+            <text x="${x + 12}" y="${y + 58}" font-size="14" font-weight="800" fill="var(--s-fg)">${node.title}</text>
+            <text x="${x + 12}" y="${y + 80}" font-size="12" fill="${isErr ? 'var(--s-error)' : 'var(--s-muted)'}" font-weight="${isErr ? '700' : '400'}">${node.sub}</text>
+          `;
+        }
+        return `<g id="node_${node.id}" class="flow-node ${isPulsing ? 'node-pulse' : ''}" onclick="onNodeClick('${node.id}')">${inner}</g>`;
+      }).join('');
+    }
+
+    function renderSlide2() {
+      const s = computeS2Schedule();
+      const presetObj = S2_PRESETS[state.s2Preset];
+      const badgeColor = s.total <= 24 ? 'var(--s-success)' : (s.total <= 28 ? 'var(--s-warning)' : 'var(--s-error)');
+      const badgeBg = s.total <= 24 ? 'var(--s-success-bg)' : (s.total <= 28 ? 'var(--s-warning-bg)' : 'var(--s-error-bg)');
+      const deltaTxt = s.diff > 0 ? `Hemat -${s.diff} HK (${s.pct}%)` : (s.diff === 0 ? 'Baseline 35 HK' : `+${Math.abs(s.diff)} HK`);
+      const modeTxt = state.s2Custom ? 'Durasi Kustom ↻' : `${presetObj.tag} ↻`;
+
+      document.getElementById('layerHeader').innerHTML = `
+        <rect x="0" y="0" width="1280" height="68" fill="var(--s-card)" />
+        <line x1="0" y1="68" x2="1280" y2="68" stroke="var(--s-divider)" stroke-width="1.5" />
+        <text x="24" y="31" font-size="17.5" font-weight="800" fill="var(--s-fg)">Slide 2 — Dengan PIC PQR &amp; Reminder: ${s.pw.title}</text>
+        <text x="24" y="53" font-size="12.5" fill="var(--s-muted)">Klik kotak untuk ubah strategi (Opsi A–D) • Klik − / + ubah HK • Klik kotak kanan untuk simulasi 24 HK (4 jam/hr) vs 16 HK (8 jam)</text>
+
+        <g class="clickable-pill" onclick="cyclePreset()">
+          <rect x="942" y="10" width="314" height="48" rx="11" fill="${badgeBg}" stroke="${badgeColor}" stroke-width="1.8" />
+          <text x="960" y="39" font-size="23" font-weight="800" fill="${badgeColor}">${s.total} HK</text>
+          <text x="1048" y="29" font-size="12.5" font-weight="700" fill="var(--s-fg)">${modeTxt}</text>
+          <text x="1048" y="48" font-size="12" font-weight="600" fill="${badgeColor}">${s.lamp} Lamp + ${s.bab} Bab • ${deltaTxt}</text>
+        </g>
+      `;
+
+      document.getElementById('layerZones').innerHTML = `
+        <rect x="320" y="102" width="328" height="546" rx="14" fill="var(--s-card)" fill-opacity="0.72" stroke="var(--s-divider)" stroke-dasharray="5 5" />
+        <text x="334" y="122" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="start">TAHAP 1: 20 LAMPIRAN (PILIH URUTAN)</text>
+
+        <rect x="714" y="284" width="248" height="196" rx="14" fill="var(--s-card)" fill-opacity="0.72" stroke="var(--s-divider)" stroke-dasharray="5 5" />
+        <text x="728" y="306" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="start">TAHAP 2: PENULISAN PQR</text>
+
+        <rect x="1008" y="186" width="262" height="392" rx="14" fill="var(--s-card)" fill-opacity="0.72" stroke="var(--s-divider)" stroke-dasharray="5 5" />
+        <text x="1022" y="206" font-size="12" font-weight="700" fill="var(--s-muted)" text-anchor="start">TAHAP 3: APPROVAL &amp; SELESAI</text>
+      `;
+
+      renderEdgesLayer(buildS2Edges());
+
+      document.getElementById('layerNodes').innerHTML = S2_NODES.map(node => {
         const info = s.meta[node.id];
         const isFirst = info && info.step === 1;
-        const isStabEnd = node.id === 'L13_STAB' && s.pw.muterAkhir;
-        const isDim = (node.id === 'MUTER_TTD' && !s.pw.muterAkhir) || (node.id === 'BANTUAN' && !state.bantuanOn);
+        const isParStab = node.id === 'L13_STAB' && s.pw.paralelAkhir;
+        const isDim = (node.id === 'BANTUAN' && !state.bantuanOn);
         const isPulsing = node.id === state.pulseNodeId;
         const x = node.cx - node.w / 2;
         const y = node.cy - node.h / 2;
@@ -565,100 +832,98 @@
           const fill = isFinish ? 'var(--s-success-fill)' : 'var(--s-primary-fill)';
           const strokeCol = isFinish ? 'var(--s-success)' : 'var(--s-primary)';
           const sub1 = isFinish ? `Total H1–H${s.total} (${s.total} HK)` : presetObj.startSub;
-          const sub2 = isFinish ? 'Tgl 1 → Tgl 1 • Klik ↻' : 'Klik ↻ Skenario';
+          const sub2 = isFinish ? 'Tgl 1 → Tgl 1 • Klik ↻' : 'Klik ↻ 24 HK / 16 HK';
           inner = `
             <rect x="${x}" y="${y}" width="${node.w}" height="${node.h}" rx="${Math.min(34, node.h / 2)}" fill="${fill}" stroke="${strokeCol}" stroke-width="2" />
-            <text x="${node.cx}" y="${node.cy - 12}" font-size="15" font-weight="800" fill="var(--s-primary-fg)" text-anchor="middle">${node.title}</text>
-            <text x="${node.cx}" y="${node.cy + 8}" font-size="12.5" font-weight="700" fill="var(--s-primary-fg)" opacity="0.96" text-anchor="middle">${sub1}</text>
+            <text x="${node.cx}" y="${node.cy - 10}" font-size="14.5" font-weight="800" fill="var(--s-primary-fg)" text-anchor="middle">${node.title}</text>
+            <text x="${node.cx}" y="${node.cy + 9}" font-size="12.5" font-weight="700" fill="var(--s-primary-fg)" opacity="0.96" text-anchor="middle">${sub1}</text>
             <text x="${node.cx}" y="${node.cy + 27}" font-size="12" fill="var(--s-primary-fg)" opacity="0.86" text-anchor="middle">${sub2}</text>
           `;
         } else if (node.shape === 'diamond') {
           const pts = `${node.cx},${y} ${x + node.w},${node.cy} ${node.cx},${y + node.h} ${x},${node.cy}`;
           const tag = state.pathway === 'tio_muter'
-            ? 'OPSI A: AKHIR'
-            : (state.pathway === 'naira_stab' ? 'OPSI B: AWAL' : 'PILIH STRATEGI');
+            ? 'OPSI A: PARALEL'
+            : (state.pathway === 'naira_stab' ? 'OPSI B: STAB AWAL' : (state.pathway === 'heavy_first' ? 'OPSI C: BERAT' : 'OPSI D: CEPAT'));
           inner = `
             <polygon points="${pts}" fill="var(--s-diamond-bg)" stroke="var(--s-warning)" stroke-width="2.5" />
             <text x="${node.cx}" y="${node.cy - 4}" font-size="13.5" font-weight="800" fill="var(--s-fg)" text-anchor="middle">${node.title}</text>
             <text x="${node.cx}" y="${node.cy + 16}" font-size="12" font-weight="800" fill="var(--s-warning)" text-anchor="middle">[${tag}]</text>
           `;
+        } else if (node.shape === 'list') {
+          const lbl = state.bantuanOn ? 'AKTIF' : 'OFF';
+          inner = `
+            <rect x="${x}" y="${y}" width="${node.w}" height="${node.h}" rx="12" fill="var(--s-success-bg)" stroke="var(--s-success)" stroke-width="2.2" />
+            <rect x="${x + 10}" y="${y + 10}" width="116" height="23" rx="6" fill="var(--s-success-chip)" />
+            <text x="${x + 17}" y="${y + 25}" font-size="12" font-weight="800" fill="var(--s-success)">${node.code}</text>
+            <rect x="${x + node.w - 58}" y="${y + 10}" width="48" height="23" rx="6" fill="${state.bantuanOn ? 'var(--s-success-fill)' : 'var(--s-card)'}" stroke="${state.bantuanOn ? 'var(--s-success)' : 'var(--s-border)'}" />
+            <text x="${x + node.w - 34}" y="${y + 25}" font-size="12" font-weight="800" fill="${state.bantuanOn ? 'var(--s-primary-fg)' : 'var(--s-muted)'}" text-anchor="middle">${lbl}</text>
+            <text x="${x + 12}" y="${y + 56}" font-size="14" font-weight="800" fill="var(--s-fg)">${node.title}</text>
+            ${node.lines.map((ln, idx) => `<text x="${x + 12}" y="${y + 79 + idx * 24}" font-size="12" font-weight="600" fill="var(--s-fg)">${ln}</text>`).join('')}
+          `;
         } else {
           const isAssist = node.cat === 'assist';
           const bg = isAssist
             ? 'var(--s-success-bg)'
-            : (isStabEnd ? 'var(--s-warning-bg)' : (isFirst ? 'var(--s-primary-bg)' : 'var(--s-node)'));
-          const brd = isStabEnd
+            : (isParStab ? 'var(--s-warning-bg)' : (isFirst ? 'var(--s-primary-bg)' : 'var(--s-node)'));
+          const brd = isParStab
             ? 'var(--s-warning)'
             : (isFirst ? 'var(--s-primary)' : (isAssist ? 'var(--s-success)' : 'var(--s-border)'));
           const chipBg = isAssist
             ? 'var(--s-success-chip)'
-            : (isStabEnd ? 'var(--s-warning-chip)' : (isFirst ? 'var(--s-primary-fill)' : 'var(--s-primary-chip)'));
+            : (isParStab ? 'var(--s-warning-chip)' : (isFirst ? 'var(--s-primary-fill)' : 'var(--s-primary-chip)'));
           const chipTxt = isAssist
             ? 'var(--s-success)'
-            : (isStabEnd ? 'var(--s-warning)' : (isFirst ? 'var(--s-primary-fg)' : 'var(--s-primary)'));
+            : (isParStab ? 'var(--s-warning)' : (isFirst ? 'var(--s-primary-fg)' : 'var(--s-primary)'));
 
           let leftBadge = node.code || '';
           if (info) {
-            if (info.muter) {
-              leftBadge = `#${info.step} • PARALEL`;
-            } else {
-              leftBadge = `#${info.step} • H${info.startH}${info.endH > info.startH ? '–H' + info.endH : ''}`;
-            }
+            if (info.approval) leftBadge = s.pw.paralelAkhir ? 'PARALEL AKHIR' : 'TAHAP AKHIR';
+            else if (isParStab) leftBadge = `#${info.step} PARALEL • H${info.startH}${info.endH > info.startH ? '–H' + info.endH : ''}`;
+            else leftBadge = `#${info.step} • H${info.startH}${info.endH > info.startH ? '–H' + info.endH : ''}`;
           }
-          const lw = Math.min(node.w - 110, Math.max(66, leftBadge.length * 7.5 + 14));
+          const lw = Math.min(node.w - 110, Math.max(66, leftBadge.length * 7.2 + 14));
 
           let rightCtrl = '';
           if (node.editable) {
-            const hk = state.days[node.id] || 1;
-            const rx = x + node.w - 94;
-            const ry = y + 9;
-            rightCtrl = `
-              <g>
-                <rect x="${rx}" y="${ry}" width="84" height="24" rx="6" fill="var(--s-card)" stroke="var(--s-border)" stroke-width="1.2" />
-                <g class="step-btn" onclick="event.stopPropagation(); adjustDays('${node.id}', -1)">
-                  <rect x="${rx + 1}" y="${ry + 1}" width="22" height="22" rx="5" fill="var(--s-canvas)" />
-                  <text x="${rx + 12}" y="${ry + 16}" font-size="14" font-weight="800" fill="${hk <= 1 ? 'var(--s-muted)' : 'var(--s-fg)'}" text-anchor="middle">−</text>
-                </g>
-                <text x="${rx + 42}" y="${ry + 16}" font-size="12" font-weight="800" fill="var(--s-fg)" text-anchor="middle">${hk} HK</text>
-                <g class="step-btn" onclick="event.stopPropagation(); adjustDays('${node.id}', 1)">
-                  <rect x="${rx + 61}" y="${ry + 1}" width="22" height="22" rx="5" fill="var(--s-canvas)" />
-                  <text x="${rx + 72}" y="${ry + 16}" font-size="14" font-weight="800" fill="var(--s-primary)" text-anchor="middle">+</text>
-                </g>
-              </g>
-            `;
-          } else if (node.id === 'BANTUAN') {
-            const lbl = state.bantuanOn ? 'AKTIF' : 'OFF';
-            rightCtrl = `
-              <rect x="${x + node.w - 58}" y="${y + 9}" width="48" height="24" rx="6" fill="${state.bantuanOn ? 'var(--s-success-fill)' : 'var(--s-card)'}" stroke="${state.bantuanOn ? 'var(--s-success)' : 'var(--s-border)'}" />
-              <text x="${x + node.w - 34}" y="${y + 25}" font-size="12" font-weight="800" fill="${state.bantuanOn ? 'var(--s-primary-fg)' : 'var(--s-muted)'}" text-anchor="middle">${lbl}</text>
-            `;
-          } else if (node.id === 'MUTER_TTD') {
-            const lbl = s.pw.muterAkhir ? `Mulai H${info.startH}` : 'Pilih Opsi A';
-            const rw = Math.max(76, lbl.length * 6.9 + 12);
+            rightCtrl = renderStepper(x, y, node.w, node.id, state.s2Days[node.id]);
+          } else if (node.id === 'APPROVAL') {
+            const lbl = s.pw.paralelAkhir ? 'Klik: Utuh' : 'Klik: Paralel';
+            const rw = Math.max(82, lbl.length * 6.8 + 12);
             rightCtrl = `
               <rect x="${x + node.w - rw - 10}" y="${y + 9}" width="${rw}" height="24" rx="6" fill="var(--s-canvas)" stroke="var(--s-divider)" />
               <text x="${x + node.w - rw / 2 - 10}" y="${y + 25}" font-size="12" font-weight="700" fill="var(--s-success)" text-anchor="middle">${lbl}</text>
             `;
           }
 
-          const dynamicSub = node.id === 'L13_STAB'
-            ? (isStabEnd ? 'Selesai di akhir → final TTD QC' : 'Opsi B: Prioritas awal (parsial)')
-            : node.sub;
+          let dynTitle = node.title;
+          let dynSub = node.sub;
+          if (node.id === 'L13_STAB') {
+            dynTitle = isParStab ? 'L13: Stabilita + Bab 4.10' : 'L13: Stabilita (0–36 Bln)';
+            dynSub = isParStab ? 'Paralel saat Sirkulasi → Final TTD QC' : 'Selesai sebelum Bab 1–6 • Klik Opsi B';
+          } else if (node.id === 'BAB_WRITE') {
+            dynSub = s.pw.paralelAkhir ? 'Bab 1–6 kec. 4.10 (PIC Produk)' : 'Utuh + Bab 4.10 (PIC Produk)';
+          } else if (node.id === 'APPROVAL') {
+            dynTitle = s.pw.paralelAkhir ? 'Sirkulasi Approval Awal' : 'Approval PQR Lengkap';
+            dynSub = s.pw.paralelAkhir ? 'TS, FUPP & CC dulu → Final TTD QC' : 'TTD TS, FUPP, CC & QC sekaligus';
+          }
 
           inner = `
-            <rect x="${x}" y="${y}" width="${node.w}" height="${node.h}" rx="12" fill="${bg}" stroke="${brd}" stroke-width="${isFirst || isStabEnd ? 2.8 : 1.8}" />
+            <rect x="${x}" y="${y}" width="${node.w}" height="${node.h}" rx="12" fill="${bg}" stroke="${brd}" stroke-width="${isFirst || isParStab ? 2.8 : 1.8}" />
             <rect x="${x + 10}" y="${y + 9}" width="${lw}" height="24" rx="6" fill="${chipBg}" />
             <text x="${x + 17}" y="${y + 25}" font-size="12" font-weight="800" fill="${chipTxt}">${leftBadge}</text>
             ${rightCtrl}
-            <text x="${x + 12}" y="${y + 58}" font-size="14" font-weight="800" fill="var(--s-fg)">${node.title}</text>
-            <text x="${x + 12}" y="${y + 80}" font-size="12" fill="var(--s-muted)">${dynamicSub}</text>
+            <text x="${x + 12}" y="${y + 53}" font-size="14" font-weight="800" fill="var(--s-fg)">${dynTitle}</text>
+            <text x="${x + 12}" y="${y + 74}" font-size="12" fill="var(--s-muted)">${dynSub}</text>
           `;
         }
-
         return `<g id="node_${node.id}" class="flow-node ${isDim ? 'dimmed' : ''} ${isPulsing ? 'node-pulse' : ''}" onclick="onNodeClick('${node.id}')">${inner}</g>`;
       }).join('');
+    }
 
-      renderMiniCtrl();
+    function render() {
+      if (state.slide === 1) renderSlide1();
+      else renderSlide2();
+      renderBottomNav();
     }
 
     render();
